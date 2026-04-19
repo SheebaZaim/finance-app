@@ -1,0 +1,11 @@
+emp_id,name,department,basic_salary,house_rent,medical,conveyance,other_allowance,overtime_pay,loan_deduction,unpaid_leave
+EMP001,Ahmed Khan,Engineering,85000,38250,8500,8500,5000,0,0,0
+EMP002,Sana Malik,Marketing,72000,32400,7200,7200,3000,4500,0,0
+EMP003,Bilal Ahmed,HR,65000,29250,6500,6500,2000,0,2000,0
+EMP004,Fatima Noor,Finance,78000,35100,7800,7800,4000,0,0,1
+EMP005,Hassan Ali,Engineering,88000,39600,8800,8800,6000,12000,5000,0
+EMP006,Aisha Siddique,Marketing,70000,31500,7000,7000,3000,0,0,2
+EMP007,Omar Farooq,HR,62000,27900,6200,6200,2000,0,0,0
+EMP008,Zara Abbasi,Finance,82000,36900,8200,8200,5000,8000,0,0
+EMP009,Usman Tariq,Engineering,90000,40500,9000,9000,7000,0,3000,0
+EMP010,Maryam Jameel,Marketing,75000,33750,7500,7500,4000,0,0,0

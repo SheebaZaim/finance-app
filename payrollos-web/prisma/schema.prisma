@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id             String   @id @default(uuid())
+  empId          String   @unique
+  name           String
+  department     String
+  designation    String?
+  joinDate       DateTime?
+  isActive       Boolean  @default(true)
+  basicSalary    Decimal  @db.Decimal(12, 2)
+  houseRent      Decimal  @db.Decimal(12, 2)
+  medicalAllow   Decimal  @db.Decimal(12, 2)
+  conveyance     Decimal  @db.Decimal(12, 2)
+  otherAllowance Decimal  @db.Decimal(12, 2)
+  hourlyRate     Decimal  @db.Decimal(10, 2)
+  clEntitled     Int      @default(2)
+  mlEntitled     Int      @default(2)
+  matlEntitled   Int      @default(0)
+  annualEntitled Int      @default(1)
+  clTaken        Int      @default(0)
+  mlTaken        Int      @default(0)
+  matlTaken      Int      @default(0)
+  annualTaken    Int      @default(0)
+  loanBalance    Decimal  @default(0) @db.Decimal(12, 2)
+  monthlyLoanDeduction Decimal @default(0) @db.Decimal(12, 2)
+  timesheets     Timesheet[]
+  payrolls       Payroll[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Timesheet {
+  id            String   @id @default(uuid())
+  employee      Employee @relation(fields: [employeeId], references: [id])
+  employeeId    String
+  date          DateTime @db.Date
+  hoursWorked   Float
+  regularHours  Float
+  overtimeHours Float
+  status        String   @default("PENDING")
+  flags         String[] @default([])
+  weekEnding    DateTime @db.Date
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([employeeId, date, weekEnding])
+  @@index([weekEnding])
+  @@index([employeeId])
+}
+
+model Payroll {
+  id              String   @id @default(uuid())
+  employee        Employee @relation(fields: [employeeId], references: [id])
+  employeeId      String
+  month           Int
+  year            Int
+  payPeriod       String
+  basicSalary     Decimal  @db.Decimal(12, 2)
+  houseRent       Decimal  @db.Decimal(12, 2)
+  medicalAllow    Decimal  @db.Decimal(12, 2)
+  conveyance      Decimal  @db.Decimal(12, 2)
+  otherAllowance  Decimal  @db.Decimal(12, 2)
+  overtimePay     Decimal  @db.Decimal(12, 2)
+  grossPay        Decimal  @db.Decimal(12, 2)
+  clUnpaid        Int      @default(0)
+  mlUnpaid        Int      @default(0)
+  matlUnpaid      Int      @default(0)
+  annualUnpaid    Int      @default(0)
+  leaveWithoutPay Decimal  @default(0) @db.Decimal(12, 2)
+  eobiEmployee    Decimal  @db.Decimal(10, 2)
+  incomeTax       Decimal  @db.Decimal(12, 2)
+  loanDeduction   Decimal  @db.Decimal(12, 2)
+  otherDeduction  Decimal  @db.Decimal(12, 2)
+  totalDeductions Decimal  @db.Decimal(12, 2)
+  netPay          Decimal  @db.Decimal(12, 2)
+  status          String   @default("PENDING")
+  paidAt          DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([employeeId, month, year])
+  @@index([month, year])
+}
+
+model APInvoice {
+  id              String   @id @default(uuid())
+  invoiceNo       String   @unique
+  vendor          String
+  category        String
+  amount          Decimal  @db.Decimal(12, 2)
+  currency        String   @default("PKR")
+  issueDate       DateTime @db.Date
+  dueDate         DateTime @db.Date
+  poNumber        String?
+  status          String   @default("PENDING")
+  daysOutstanding Int      @default(0)
+  agingBucket     String
+  flags           String[] @default([])
+  paidAt          DateTime?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+  @@index([dueDate])
+}
+
+model ARInvoice {
+  id              String   @id @default(uuid())
+  invoiceNo       String   @unique
+  client          String
+  amount          Decimal  @db.Decimal(12, 2)
+  currency        String   @default("PKR")
+  amountReceived  Decimal  @default(0) @db.Decimal(12, 2)
+  amountOutstanding Decimal @db.Decimal(12, 2)
+  issueDate       DateTime @db.Date
+  dueDate         DateTime @db.Date
+  status          String   @default("ISSUED")
+  daysOverdue     Int      @default(0)
+  flags           String[] @default([])
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+  @@index([dueDate])
+}
+
+model Reconciliation {
+  id          String   @id @default(uuid())
+  period      String
+  description String
+  bankAmount  Decimal  @db.Decimal(12, 2)
+  bookAmount  Decimal  @db.Decimal(12, 2)
+  variance    Decimal  @db.Decimal(12, 2)
+  status      String   @default("PENDING")
+  resolved    Boolean  @default(false)
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([period])
+  @@index([status])
+}
+
+model AuditLog {
+  id            String   @id @default(uuid())
+  timestamp     DateTime @default(now())
+  module        String
+  action        String
+  operatorId    String
+  recordId      String
+  previousValue String?
+  newValue      String?
+  status        String
+  flags         String[] @default([])
+}
+
+model ReportHistory {
+  id          String   @id @default(uuid())
+  reportType  String
+  period      String
+  generatedBy String
+  fileUrl     String?
+  summary     Json?
+  createdAt   DateTime @default(now())
+}

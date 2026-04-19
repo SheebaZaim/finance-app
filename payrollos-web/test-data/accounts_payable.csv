@@ -1,0 +1,14 @@
+invoice_no,vendor,category,amount_pkr,issue_date,due_date,po_number
+INV-001,OfficeSupply Co,Office Supplies,45000,2025-02-15,2025-03-15,PO-1001
+INV-002,TechServe Ltd,IT Equipment,750000,2025-03-01,2025-04-01,PO-1002
+INV-003,CleanPro Services,Maintenance,28000,2025-03-10,2025-04-10,
+INV-004,PowerGrid Energy,Utilities,120000,2025-01-20,2025-02-20,PO-1003
+INV-005,PrintMaster Corp,Printing,67000,2025-03-25,2025-04-25,PO-1004
+INV-006,SecureGuard Pvt,Security,95000,2025-02-01,2025-03-01,
+INV-007,DataNet Solutions,Internet,42000,2025-03-15,2025-04-15,PO-1005
+INV-008,FurnitureWorld,Furniture,380000,2025-01-10,2025-02-10,PO-1006
+INV-009,QuickFix Plumbing,Maintenance,18500,2025-03-28,2025-04-28,
+INV-010,GlobalLogistics,Transport,55000,2025-02-20,2025-03-20,PO-1007
+INV-011,MedSupply Plus,Medical,33000,2025-03-05,2025-04-05,PO-1008
+INV-012,ElectroMart,Electronics,185000,2025-01-25,2025-02-25,
+INV-002,TechServe Ltd,IT Equipment,750000,2025-03-01,2025-04-01,PO-1002

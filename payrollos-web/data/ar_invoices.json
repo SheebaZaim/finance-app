@@ -1,0 +1,150 @@
+[
+  {
+    "invoiceNo": "REC-001",
+    "client": "TechServe Ltd",
+    "amount": 250000,
+    "amountReceived": 250000,
+    "amountOutstanding": 0,
+    "issueDate": "2025-02-01",
+    "dueDate": "2025-03-01",
+    "daysOverdue": 0,
+    "status": "COLLECTED",
+    "flags": [],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoiceNo": "REC-002",
+    "client": "GlobalSoft Inc",
+    "amount": 180000,
+    "amountReceived": 100000,
+    "amountOutstanding": 80000,
+    "issueDate": "2025-02-15",
+    "dueDate": "2025-03-15",
+    "daysOverdue": 391,
+    "status": "OVERDUE",
+    "flags": [
+      "BAD_DEBT_RISK"
+    ],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoiceNo": "REC-003",
+    "client": "DataFlow Systems",
+    "amount": 320000,
+    "amountReceived": 0,
+    "amountOutstanding": 320000,
+    "issueDate": "2025-01-10",
+    "dueDate": "2025-02-10",
+    "daysOverdue": 424,
+    "status": "OVERDUE",
+    "flags": [
+      "BAD_DEBT_RISK"
+    ],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoiceNo": "REC-004",
+    "client": "CloudNine Solutions",
+    "amount": 95000,
+    "amountReceived": 95000,
+    "amountOutstanding": 0,
+    "issueDate": "2025-03-01",
+    "dueDate": "2025-04-01",
+    "daysOverdue": 0,
+    "status": "COLLECTED",
+    "flags": [],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoiceNo": "REC-005",
+    "client": "NetBridge Corp",
+    "amount": 410000,
+    "amountReceived": 200000,
+    "amountOutstanding": 210000,
+    "issueDate": "2025-02-20",
+    "dueDate": "2025-03-20",
+    "daysOverdue": 386,
+    "status": "OVERDUE",
+    "flags": [
+      "BAD_DEBT_RISK"
+    ],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoiceNo": "REC-006",
+    "client": "InnovateTech",
+    "amount": 150000,
+    "amountReceived": 0,
+    "amountOutstanding": 150000,
+    "issueDate": "2025-03-10",
+    "dueDate": "2025-04-10",
+    "daysOverdue": 365,
+    "status": "OVERDUE",
+    "flags": [
+      "BAD_DEBT_RISK"
+    ],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoiceNo": "REC-007",
+    "client": "Digital Dynamics",
+    "amount": 275000,
+    "amountReceived": 275000,
+    "amountOutstanding": 0,
+    "issueDate": "2025-01-25",
+    "dueDate": "2025-02-25",
+    "daysOverdue": 0,
+    "status": "COLLECTED",
+    "flags": [],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoiceNo": "REC-008",
+    "client": "SmartApps Ltd",
+    "amount": 190000,
+    "amountReceived": 50000,
+    "amountOutstanding": 140000,
+    "issueDate": "2025-02-05",
+    "dueDate": "2025-03-05",
+    "daysOverdue": 401,
+    "status": "OVERDUE",
+    "flags": [
+      "BAD_DEBT_RISK"
+    ],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoiceNo": "REC-009",
+    "client": "WebWorks Agency",
+    "amount": 88000,
+    "amountReceived": 88000,
+    "amountOutstanding": 0,
+    "issueDate": "2025-03-15",
+    "dueDate": "2025-04-15",
+    "daysOverdue": 0,
+    "status": "COLLECTED",
+    "flags": [],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoiceNo": "REC-010",
+    "client": "CyberSec Pro",
+    "amount": 520000,
+    "amountReceived": 0,
+    "amountOutstanding": 520000,
+    "issueDate": "2025-01-05",
+    "dueDate": "2025-02-05",
+    "daysOverdue": 429,
+    "status": "OVERDUE",
+    "flags": [
+      "BAD_DEBT_RISK"
+    ],
+    "processedAt": "11/04/2026, 3:33:26 am"
+  },
+  {
+    "invoices": 1,
+    "totalCollected": 100000,
+    "totalOutstanding": 150000,
+    "timestamp": "14/04/2026, 11:40:19 am"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "employees": 1,
+    "totalGross": 140250,
+    "totalNet": 128598.75,
+    "timestamp": "14/04/2026, 11:38:29 am"
+  },
+  {
+    "employees": 1,
+    "totalGross": 0,
+    "totalNet": 0,
+    "timestamp": "14/04/2026, 11:43:50 am"
+  },
+  {
+    "employees": 1,
+    "totalGross": 0,
+    "totalNet": 0,
+    "timestamp": "14/04/2026, 1:25:13 pm"
+  },
+  {
+    "employees": 1,
+    "totalGross": 0,
+    "totalNet": 0,
+    "timestamp": "14/04/2026, 1:25:14 pm"
+  }
+]
