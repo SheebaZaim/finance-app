@@ -207,7 +207,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               {new Date().toLocaleDateString('en-PK', { timeZone: 'Asia/Karachi', weekday: 'short', month: 'short', day: 'numeric' })}
             </span>
             <CurrencyDropdown />
-            <UserButton afterSignOutUrl="/sign-in" />
+            <UserButton />
           </div>
         </header>
 
