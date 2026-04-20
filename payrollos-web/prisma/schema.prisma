@@ -7,9 +7,31 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id             String   @id @default(uuid())
+  clerkId        String   @unique
+  email          String
+  trialStartedAt DateTime @default(now())
+  plan           String   @default("trial")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  employees      Employee[]
+  payrolls       Payroll[]
+  timesheets     Timesheet[]
+  apInvoices     APInvoice[]
+  arInvoices     ARInvoice[]
+  reconciliations Reconciliation[]
+  ledgerEntries  LedgerEntry[]
+  auditLogs      AuditLog[]
+  reportHistory  ReportHistory[]
+}
+
 model Employee {
   id             String   @id @default(uuid())
-  empId          String   @unique
+  userId         String
+  user           User     @relation(fields: [userId], references: [clerkId])
+  empId          String
   name           String
   department     String
   designation    String?
@@ -35,10 +57,15 @@ model Employee {
   payrolls       Payroll[]
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+
+  @@unique([userId, empId])
+  @@index([userId])
 }
 
 model Timesheet {
   id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [clerkId])
   employee      Employee @relation(fields: [employeeId], references: [id])
   employeeId    String
   date          DateTime @db.Date
@@ -52,12 +79,14 @@ model Timesheet {
   updatedAt     DateTime @updatedAt
 
   @@unique([employeeId, date, weekEnding])
+  @@index([userId])
   @@index([weekEnding])
-  @@index([employeeId])
 }
 
 model Payroll {
   id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [clerkId])
   employee        Employee @relation(fields: [employeeId], references: [id])
   employeeId      String
   month           Int
@@ -87,12 +116,15 @@ model Payroll {
   updatedAt       DateTime @updatedAt
 
   @@unique([employeeId, month, year])
+  @@index([userId])
   @@index([month, year])
 }
 
 model APInvoice {
   id              String   @id @default(uuid())
-  invoiceNo       String   @unique
+  userId          String
+  user            User     @relation(fields: [userId], references: [clerkId])
+  invoiceNo       String
   vendor          String
   category        String
   amount          Decimal  @db.Decimal(12, 2)
@@ -109,33 +141,39 @@ model APInvoice {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
+  @@unique([userId, invoiceNo])
+  @@index([userId])
   @@index([status])
-  @@index([dueDate])
 }
 
 model ARInvoice {
-  id              String   @id @default(uuid())
-  invoiceNo       String   @unique
-  client          String
-  amount          Decimal  @db.Decimal(12, 2)
-  currency        String   @default("PKR")
-  amountReceived  Decimal  @default(0) @db.Decimal(12, 2)
-  amountOutstanding Decimal @db.Decimal(12, 2)
-  issueDate       DateTime @db.Date
-  dueDate         DateTime @db.Date
-  status          String   @default("ISSUED")
-  daysOverdue     Int      @default(0)
-  flags           String[] @default([])
-  notes           String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                String   @id @default(uuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [clerkId])
+  invoiceNo         String
+  client            String
+  amount            Decimal  @db.Decimal(12, 2)
+  currency          String   @default("PKR")
+  amountReceived    Decimal  @default(0) @db.Decimal(12, 2)
+  amountOutstanding Decimal  @db.Decimal(12, 2)
+  issueDate         DateTime @db.Date
+  dueDate           DateTime @db.Date
+  status            String   @default("ISSUED")
+  daysOverdue       Int      @default(0)
+  flags             String[] @default([])
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
+  @@unique([userId, invoiceNo])
+  @@index([userId])
   @@index([status])
-  @@index([dueDate])
 }
 
 model Reconciliation {
   id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [clerkId])
   period      String
   description String
   bankAmount  Decimal  @db.Decimal(12, 2)
@@ -147,12 +185,30 @@ model Reconciliation {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  @@index([userId])
   @@index([period])
-  @@index([status])
+}
+
+model LedgerEntry {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [clerkId])
+  date        DateTime @db.Date
+  description String
+  account     String
+  debit       Decimal  @default(0) @db.Decimal(12, 2)
+  credit      Decimal  @default(0) @db.Decimal(12, 2)
+  reference   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([account])
 }
 
 model AuditLog {
   id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [clerkId])
   timestamp     DateTime @default(now())
   module        String
   action        String
@@ -162,14 +218,20 @@ model AuditLog {
   newValue      String?
   status        String
   flags         String[] @default([])
+
+  @@index([userId])
 }
 
 model ReportHistory {
   id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [clerkId])
   reportType  String
   period      String
   generatedBy String
   fileUrl     String?
   summary     Json?
   createdAt   DateTime @default(now())
+
+  @@index([userId])
 }

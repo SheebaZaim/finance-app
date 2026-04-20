@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { CurrencyDropdown } from '@/lib/currency';
+import { UserButton, useUser } from '@clerk/nextjs';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -22,13 +23,11 @@ const NAV_ITEMS = [
 ];
 
 const TRIAL_DAYS = 7;
-const TRIAL_START = new Date('2026-04-18');
 
-function getDaysLeft() {
-  const now = new Date();
-  const end = new Date(TRIAL_START);
+function getDaysLeft(trialStart: Date) {
+  const end = new Date(trialStart);
   end.setDate(end.getDate() + TRIAL_DAYS);
-  const diff = Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  const diff = Math.ceil((end.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   return Math.max(0, diff);
 }
 
@@ -38,15 +37,20 @@ interface AppLayoutProps {
 
 export default function AppLayout({ children }: AppLayoutProps) {
   const pathname = usePathname();
+  const { user } = useUser();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [trialDismissed, setTrialDismissed] = useState(false);
-  const [daysLeft, setDaysLeft] = useState(getDaysLeft());
+  const [daysLeft, setDaysLeft] = useState(7);
   const [canInstall, setCanInstall] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
 
   useEffect(() => {
     const dismissed = localStorage.getItem('trial-banner-dismissed');
     if (dismissed) setTrialDismissed(true);
+
+    if (user?.createdAt) {
+      setDaysLeft(getDaysLeft(new Date(user.createdAt)));
+    }
 
     const handler = (e: any) => {
       e.preventDefault();
@@ -55,7 +59,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     };
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
+  }, [user]);
 
   const dismissTrial = () => {
     setTrialDismissed(true);
@@ -203,6 +207,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               {new Date().toLocaleDateString('en-PK', { timeZone: 'Asia/Karachi', weekday: 'short', month: 'short', day: 'numeric' })}
             </span>
             <CurrencyDropdown />
+            <UserButton afterSignOutUrl="/sign-in" />
           </div>
         </header>
 
