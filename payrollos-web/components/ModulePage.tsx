@@ -95,7 +95,7 @@ export default function ModulePage({ title, description, icon, moduleType, apiEn
       {/* Upload + Process Button */}
       <div className="rounded-xl border p-5" style={{ background: '#0f2b4c', borderColor: '#1a4b8a' }}>
         <h3 className="text-sm font-semibold text-white mb-3">Upload Data File</h3>
-        <FileUpload onFileUpload={handleFileUpload} />
+        <FileUpload onFileUpload={handleFileUpload} moduleType={moduleType} />
 
         {/* PROCESS BUTTON — big, always visible when file loaded */}
         {file && (

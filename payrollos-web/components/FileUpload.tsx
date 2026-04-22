@@ -7,6 +7,7 @@ import { UploadedFile } from '@/types';
 
 interface FileUploadProps {
   onFileUpload: (file: UploadedFile, type: string) => void;
+  moduleType?: string;
 }
 
 function detectFileType(headers: string[]): string {
@@ -19,7 +20,7 @@ function detectFileType(headers: string[]): string {
   return 'unknown';
 }
 
-export default function FileUpload({ onFileUpload }: FileUploadProps) {
+export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: FileUploadProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(null);
@@ -77,7 +78,7 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
       const res = await fetch('/api/pdf-parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.substring(0, 8000) }),
+        body: JSON.stringify({ text: text.substring(0, 8000), moduleType }),
       });
 
       if (!res.ok) {
@@ -100,8 +101,8 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
         } as any;
 
         setUploadedFile(finalFile);
-        setDetectedType('payroll');
-        onFileUpload(finalFile, 'payroll');
+        setDetectedType(moduleType);
+        onFileUpload(finalFile, moduleType);
       } else {
         setParseError('Could not extract salary data from PDF. Try Excel/CSV instead.');
       }
