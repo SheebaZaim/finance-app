@@ -79,7 +79,7 @@ const PLANS = [
       'Monthly salary slips (PDF)',
       'Priority feature requests',
     ],
-    cta: 'Buy Now — Copy Email',
+    cta: 'Email Us to Get Payment Details',
     href: '',
   },
   {
@@ -96,7 +96,7 @@ const PLANS = [
       'Staff training session',
       'SLA guarantee',
     ],
-    cta: 'Contact for Quote — Copy Email',
+    cta: 'Email Us for a Quote',
     href: '',
   },
 ];
@@ -381,7 +381,7 @@ export default function LandingPage() {
           <MessageCircle className="w-10 h-10 mx-auto mb-4" style={{ color: '#3b82f6' }} />
           <h2 className="text-2xl font-bold text-white mb-2">Need Help or Want to Buy?</h2>
           <p className="mb-6" style={{ color: '#a3b7d7' }}>
-            Contact us to start your trial, get onboarding support, or purchase a license for your school or office.
+            Email us to get started. We will reply with onboarding steps and payment details privately — your information stays safe.
           </p>
           <div className="mb-4 px-4 py-2 rounded-lg inline-block" style={{ background: '#061324', border: '1px solid #1a4b8a' }}>
             <span style={{ color: '#a3b7d7', fontSize: 14 }}>📧 </span>
