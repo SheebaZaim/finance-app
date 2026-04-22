@@ -63,7 +63,7 @@ const PLANS = [
       'AI assistant',
     ],
     cta: 'Start Free Trial',
-    href: '/',
+    href: '/sign-up',
   },
   {
     name: 'School / Office',
@@ -175,7 +175,7 @@ export default function LandingPage() {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
-            href="/"
+            href="/sign-up"
             className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-bold text-white transition-all hover:shadow-2xl hover:-translate-y-0.5"
             style={{ background: 'linear-gradient(135deg, #1a4b8a, #476faf)', border: '1px solid #476faf' }}
           >

@@ -1,4 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { NextResponse } from 'next/server';
 
 const isPublicRoute = createRouteMatcher([
   '/sign-in(.*)',
@@ -8,6 +9,15 @@ const isPublicRoute = createRouteMatcher([
 ]);
 
 export const proxy = clerkMiddleware(async (auth, req) => {
+  const { userId } = await auth();
+  const { pathname } = req.nextUrl;
+
+  // Unauthenticated user hitting root → show landing page first
+  if (!userId && pathname === '/') {
+    return NextResponse.redirect(new URL('/landing', req.url));
+  }
+
+  // Protect all other non-public routes
   if (!isPublicRoute(req)) {
     await auth.protect();
   }
