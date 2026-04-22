@@ -7,6 +7,7 @@ import {
   FileSpreadsheet, Bot, Menu, X, History, BookOpen, Rocket, Download
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { CurrencyDropdown } from '@/lib/currency';
 import { UserButton, useUser } from '@clerk/nextjs';
 
@@ -37,6 +38,7 @@ interface AppLayoutProps {
 
 export default function AppLayout({ children }: AppLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user } = useUser();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [trialDismissed, setTrialDismissed] = useState(false);
@@ -60,6 +62,18 @@ export default function AppLayout({ children }: AppLayoutProps) {
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, [user]);
+
+  // Check trial/plan status from DB and redirect if expired
+  useEffect(() => {
+    if (!user) return;
+    fetch('/api/user/plan')
+      .then(r => r.json())
+      .then(data => {
+        if (data.trialExpired) router.push('/trial-expired');
+        if (data.daysLeft !== undefined) setDaysLeft(data.daysLeft);
+      })
+      .catch(() => {});
+  }, [user, router]);
 
   const dismissTrial = () => {
     setTrialDismissed(true);

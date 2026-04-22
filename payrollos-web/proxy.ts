@@ -5,6 +5,7 @@ const isPublicRoute = createRouteMatcher([
   '/sign-in(.*)',
   '/sign-up(.*)',
   '/landing(.*)',
+  '/trial-expired(.*)',
   '/api/webhook(.*)',
 ]);
 
@@ -17,7 +18,7 @@ export const proxy = clerkMiddleware(async (auth, req) => {
     return NextResponse.redirect(new URL('/landing', req.url));
   }
 
-  // Protect all other non-public routes
+  // Protect all non-public routes
   if (!isPublicRoute(req)) {
     await auth.protect();
   }
