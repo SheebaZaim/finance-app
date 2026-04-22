@@ -4,9 +4,15 @@ import Link from 'next/link';
 import {
   Bot, CheckCircle, DollarSign, BookOpen, FileSpreadsheet, BarChart3,
   Clock, Shield, TrendingUp, Smartphone, Download, MessageCircle,
-  ArrowRight, Star, Zap, Users, Building2, GraduationCap, X
+  ArrowRight, Star, Zap, Users, Building2, GraduationCap, X, Copy, PlayCircle
 } from 'lucide-react';
 import { useState } from 'react';
+
+const SUPPORT_EMAIL = 'sheeba.zaim@gmail.com';
+
+// ← Replace this with your YouTube video ID when you have a demo video
+// Example: if your URL is https://www.youtube.com/watch?v=abc123, set this to 'abc123'
+const DEMO_VIDEO_ID = '';
 
 const FEATURES = [
   {
@@ -73,8 +79,8 @@ const PLANS = [
       'Monthly salary slips (PDF)',
       'Priority feature requests',
     ],
-    cta: 'Buy Now — Contact Us',
-    href: 'mailto:sheeba.zaim@gmail.com?subject=PayrollOS%20Purchase&body=Hi%2C%20I%20want%20to%20buy%20PayrollOS%20for%20my%20school%2Foffice.',
+    cta: 'Buy Now — Copy Email',
+    href: '',
   },
   {
     name: 'Enterprise',
@@ -90,8 +96,8 @@ const PLANS = [
       'Staff training session',
       'SLA guarantee',
     ],
-    cta: 'Contact for Quote',
-    href: 'mailto:sheeba.zaim@gmail.com?subject=PayrollOS%20Enterprise&body=Hi%2C%20I%20need%20an%20enterprise%20quote.',
+    cta: 'Contact for Quote — Copy Email',
+    href: '',
   },
 ];
 
@@ -100,6 +106,24 @@ const TESTIMONIALS = [
   { name: 'Admin Manager', org: 'Private Manufacturing Company', text: 'AP aging reports save us every month. We caught duplicate invoices worth PKR 80,000 in the first week.' },
   { name: 'Principal', org: 'City Grammar School', text: 'Even our non-tech accountant uses it easily. The trial convinced us in 3 days — we bought immediately.' },
 ];
+
+function CopyEmailButton({ label, style, className }: { label: string; style?: React.CSSProperties; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = () => {
+    navigator.clipboard.writeText(SUPPORT_EMAIL);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  };
+  return (
+    <button onClick={handleCopy} style={style} className={className}>
+      {copied ? (
+        <><CheckCircle className="w-4 h-4" /> Copied!</>
+      ) : (
+        <><Copy className="w-4 h-4" /> {label}</>
+      )}
+    </button>
+  );
+}
 
 export default function LandingPage() {
   const [showContact, setShowContact] = useState(false);
@@ -122,14 +146,11 @@ export default function LandingPage() {
           >
             Open App
           </Link>
-          <a
-            href="mailto:sheeba.zaim@gmail.com?subject=PayrollOS%20Support"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold text-white transition-all"
+          <CopyEmailButton
+            label="Copy Support Email"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold text-white transition-all cursor-pointer border-0"
             style={{ background: 'linear-gradient(135deg, #1a4b8a, #476faf)' }}
-          >
-            <MessageCircle className="w-4 h-4" />
-            Get Support
-          </a>
+          />
         </div>
       </nav>
 
@@ -161,14 +182,11 @@ export default function LandingPage() {
             <Zap className="w-5 h-5" />
             Start 7-Day Free Trial
           </Link>
-          <a
-            href="mailto:sheeba.zaim@gmail.com?subject=PayrollOS%20Demo%20Request"
-            className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-medium transition-all hover:-translate-y-0.5"
+          <CopyEmailButton
+            label="Copy Email for Demo"
+            className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-medium transition-all hover:-translate-y-0.5 cursor-pointer border-0"
             style={{ background: '#0f2b4c', border: '1px solid #476faf', color: '#a3b7d7' }}
-          >
-            <MessageCircle className="w-5 h-5" />
-            Request a Demo
-          </a>
+          />
         </div>
 
         {/* Trust badges */}
@@ -184,6 +202,31 @@ export default function LandingPage() {
               <span dangerouslySetInnerHTML={{ __html: b.text }} />
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Demo Video */}
+      <section className="px-6 py-12 max-w-4xl mx-auto">
+        <h2 className="text-2xl font-bold text-white text-center mb-2">See PayrollOS in Action</h2>
+        <p className="text-center mb-8" style={{ color: '#7593c3' }}>Watch how easy it is to run payroll and manage accounts</p>
+        <div className="rounded-2xl overflow-hidden" style={{ border: '2px solid #1a4b8a', background: '#0f2b4c' }}>
+          {DEMO_VIDEO_ID ? (
+            <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
+              <iframe
+                src={`https://www.youtube.com/embed/${DEMO_VIDEO_ID}`}
+                title="PayrollOS Demo"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
+              />
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-16 px-8 text-center">
+              <PlayCircle className="w-16 h-16 mb-4" style={{ color: '#476faf' }} />
+              <p className="text-white font-semibold mb-1">Demo Video Coming Soon</p>
+              <p className="text-sm" style={{ color: '#7593c3' }}>Record a walkthrough of the app and paste your YouTube link to show it here.</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -307,16 +350,26 @@ export default function LandingPage() {
                   </li>
                 ))}
               </ul>
-              <a
-                href={plan.href}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all hover:shadow-lg"
-                style={plan.highlight
-                  ? { background: 'linear-gradient(135deg, #3b82f6, #10b981)', color: '#ffffff' }
-                  : { background: '#153d70', border: '1px solid #476faf', color: '#a3b7d7' }}
-              >
-                {plan.cta}
-                <ArrowRight className="w-4 h-4" />
-              </a>
+              {plan.href === '' ? (
+                <CopyEmailButton
+                  label={plan.cta}
+                  className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all hover:shadow-lg cursor-pointer border-0 w-full"
+                  style={plan.highlight
+                    ? { background: 'linear-gradient(135deg, #3b82f6, #10b981)', color: '#ffffff' }
+                    : { background: '#153d70', border: '1px solid #476faf', color: '#a3b7d7' }}
+                />
+              ) : (
+                <Link
+                  href={plan.href}
+                  className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all hover:shadow-lg"
+                  style={plan.highlight
+                    ? { background: 'linear-gradient(135deg, #3b82f6, #10b981)', color: '#ffffff' }
+                    : { background: '#153d70', border: '1px solid #476faf', color: '#a3b7d7' }}
+                >
+                  {plan.cta}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
             </div>
           ))}
         </div>
@@ -330,14 +383,16 @@ export default function LandingPage() {
           <p className="mb-6" style={{ color: '#a3b7d7' }}>
             Contact us to start your trial, get onboarding support, or purchase a license for your school or office.
           </p>
+          <div className="mb-4 px-4 py-2 rounded-lg inline-block" style={{ background: '#061324', border: '1px solid #1a4b8a' }}>
+            <span style={{ color: '#a3b7d7', fontSize: 14 }}>📧 </span>
+            <span style={{ color: 'white', fontFamily: 'monospace', fontSize: 15 }}>{SUPPORT_EMAIL}</span>
+          </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a
-              href="mailto:sheeba.zaim@gmail.com?subject=PayrollOS%20Support"
-              className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white transition-all hover:shadow-lg"
+            <CopyEmailButton
+              label="Copy Email Address"
+              className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white transition-all hover:shadow-lg cursor-pointer border-0"
               style={{ background: 'linear-gradient(135deg, #1a4b8a, #476faf)', border: '1px solid #476faf' }}
-            >
-              Email: sheeba.zaim@gmail.com
-            </a>
+            />
             <Link
               href="/"
               className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-medium transition-all"
