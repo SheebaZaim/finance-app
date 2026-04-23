@@ -130,20 +130,14 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
     setParseError(null);
     setPdfParseResult(null);
 
-    const validExtensions = ['.csv', '.xls', '.xlsx', '.pdf', '.doc', '.docx'];
+    const validExtensions = ['.csv', '.xls', '.xlsx'];
     if (!validExtensions.some(ext => file.name.toLowerCase().endsWith(ext))) {
-      setParseError('Please upload CSV, Excel, or PDF file.');
+      setParseError('Please upload a CSV or Excel (.xls / .xlsx) file.');
       return;
     }
 
     setIsUploading(true);
     try {
-      // If PDF, send to AI parser
-      if (file.name.toLowerCase().endsWith('.pdf')) {
-        await parsePdfWithAI(file);
-        setIsUploading(false);
-        return;
-      }
 
       // CSV/Excel: parse directly
       const parsed = await parseCsvExcel(file);
@@ -227,7 +221,7 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
     <div>
       <div className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${isDragging ? 'border-green-400 bg-green-900/20' : 'border-ink-500 hover:border-ink-300 hover:bg-ink-800/50'}`}
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={handleDrop}>
-        <input type="file" accept=".csv,.xls,.xlsx,.pdf" onChange={handleFileInput} className="hidden" id="file-upload" />
+        <input type="file" accept=".csv,.xls,.xlsx" onChange={handleFileInput} className="hidden" id="file-upload" />
         {isUploading || isPdfParsing ? (
           <div className="flex flex-col items-center gap-3">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-green-400"></div>
@@ -239,7 +233,7 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
             <div className="bg-ink-700 rounded-full p-4">{getFileIcon()}</div>
             <div>
               <p className="font-semibold text-white">Drop file or <span className="text-green-400">browse</span></p>
-              <p className="text-sm text-ink-300 mt-1">CSV, Excel, or PDF (AI-powered parsing)</p>
+              <p className="text-sm text-ink-300 mt-1">CSV or Excel (.xls / .xlsx)</p>
             </div>
             <div className="flex flex-wrap justify-center gap-2 mt-2">
               <span className="text-[10px] bg-ink-700 px-2 py-1 rounded text-ink-300 border border-ink-600">.csv</span>
