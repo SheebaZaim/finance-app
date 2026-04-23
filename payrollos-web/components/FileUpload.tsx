@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Upload, FileText, X, CheckCircle, FileSpreadsheet, Image, File, Brain } from 'lucide-react';
+import { Upload, X, CheckCircle, FileSpreadsheet, File } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { UploadedFile } from '@/types';
 
@@ -26,8 +26,6 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
   const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(null);
   const [detectedType, setDetectedType] = useState<string | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
-  const [isPdfParsing, setIsPdfParsing] = useState(false);
-  const [pdfParseResult, setPdfParseResult] = useState<any>(null);
 
   const parseCsvExcel = async (file: File): Promise<{ data: Record<string, unknown>[]; headers: string[] }> => {
     return new Promise((resolve, reject) => {
@@ -47,14 +45,12 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
               return row;
             });
             result = { data, headers };
-          } else if (file.name.toLowerCase().endsWith('.xls') || file.name.toLowerCase().endsWith('.xlsx')) {
+          } else {
             const workbook = XLSX.read(e.target?.result, { type: 'array' });
             const sheet = workbook.Sheets[workbook.SheetNames[0]];
             const data = XLSX.utils.sheet_to_json(sheet, { defval: '' }) as Record<string, unknown>[];
             const headers = data.length > 0 ? Object.keys(data[0]) : [];
             result = { data, headers };
-          } else {
-            result = { data: [{ filename: file.name, size: file.size }], headers: ['filename', 'size'] };
           }
           resolve(result);
         } catch (err) { reject(err); }
@@ -65,84 +61,20 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
     });
   };
 
-  const extractPdfText = async (file: File): Promise<string> => {
-    const arrayBuffer = await file.arrayBuffer();
-    const pdfjsLib = await import('pdfjs-dist');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
-    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-    let fullText = '';
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const content = await page.getTextContent();
-      fullText += content.items.map((item: any) => item.str).join(' ') + '\n';
-    }
-    return fullText.trim();
-  };
-
-  const parsePdfWithAI = async (file: File) => {
-    setIsPdfParsing(true);
-    setParseError(null);
-    try {
-      const text = await extractPdfText(file);
-
-      if (!text || text.length < 20) {
-        setParseError('Could not read text from this PDF. It may be a scanned image. Try Excel or CSV instead.');
-        return;
-      }
-
-      const res = await fetch('/api/pdf-parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.substring(0, 8000), moduleType }),
-      });
-
-      const ai = await res.json();
-
-      if (ai.employees && ai.employees.length > 0) {
-        setPdfParseResult(ai);
-        const finalFile: UploadedFile = {
-          name: file.name,
-          size: file.size,
-          type: 'application/pdf',
-          data: ai.employees,
-          headers: Object.keys(ai.employees[0]),
-          _pdfParsed: true,
-          _pdfConfidence: ai.confidence,
-        } as any;
-
-        setUploadedFile(finalFile);
-        setDetectedType(moduleType);
-        onFileUpload(finalFile, moduleType);
-      } else if (ai.error === 'No AI key') {
-        setParseError('AI key not configured. Please ask the admin to set GROQ_API_KEY in Vercel settings.');
-      } else {
-        setParseError('Could not extract data from this PDF. Make sure it contains text (not a scanned image). Try Excel or CSV for best results.');
-      }
-    } catch (error) {
-      console.error('PDF parse error:', error);
-      setParseError('PDF reading failed. Try Excel or CSV instead.');
-    } finally {
-      setIsPdfParsing(false);
-    }
-  };
-
   const handleFile = useCallback(async (file: File) => {
     setParseError(null);
-    setPdfParseResult(null);
 
     const validExtensions = ['.csv', '.xls', '.xlsx'];
     if (!validExtensions.some(ext => file.name.toLowerCase().endsWith(ext))) {
-      setParseError('Please upload a CSV or Excel (.xls / .xlsx) file.');
+      setParseError('Please upload a CSV or Excel (.xls / .xlsx) file only.');
       return;
     }
 
     setIsUploading(true);
     try {
-
-      // CSV/Excel: parse directly
       const parsed = await parseCsvExcel(file);
       if (parsed.data.length === 0) {
-        setParseError('No data rows found. Check file format.');
+        setParseError('No data rows found. Check your file format.');
         setIsUploading(false);
         return;
       }
@@ -153,8 +85,8 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
       setUploadedFile(finalFile);
       setDetectedType(type);
       onFileUpload(finalFile, type);
-    } catch (error) {
-      setParseError('Error parsing file.');
+    } catch {
+      setParseError('Error reading file. Make sure it is a valid CSV or Excel file.');
     } finally {
       setIsUploading(false);
     }
@@ -171,14 +103,7 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
     if (file) handleFile(file);
   }, [handleFile]);
 
-  const clearFile = () => { setUploadedFile(null); setDetectedType(null); setParseError(null); setPdfParseResult(null); };
-
-  const getFileIcon = () => {
-    if (!uploadedFile) return <Upload className="w-8 h-8" />;
-    if (uploadedFile.name.toLowerCase().endsWith('.pdf')) return <FileText className="w-8 h-8" />;
-    if (uploadedFile.name.toLowerCase().endsWith('.xls') || uploadedFile.name.toLowerCase().endsWith('.xlsx')) return <FileSpreadsheet className="w-8 h-8" />;
-    return <File className="w-8 h-8" />;
-  };
+  const clearFile = () => { setUploadedFile(null); setDetectedType(null); setParseError(null); };
 
   if (uploadedFile) {
     return (
@@ -190,16 +115,10 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
               <div>
                 <p className="font-semibold text-white">{uploadedFile.name}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs bg-green-800 text-green-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <Brain className="w-3 h-3" />
-                    {detectedType ? detectedType.toUpperCase() : 'CUSTOM'}
+                  <span className="text-xs bg-green-800 text-green-200 px-2 py-0.5 rounded-full">
+                    {detectedType ? detectedType.toUpperCase() : 'UPLOADED'}
                   </span>
                   <span className="text-xs text-ink-300">{uploadedFile.data.length} rows · {uploadedFile.headers.length} columns</span>
-                  {(uploadedFile as any)._pdfParsed && (
-                    <span className="text-xs bg-amber-800 text-amber-200 px-2 py-0.5 rounded-full">
-                      AI Parsed ({Math.round((uploadedFile as any)._pdfConfidence || 0) * 100}% confidence)
-                    </span>
-                  )}
                 </div>
               </div>
             </div>
@@ -219,29 +138,31 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
 
   return (
     <div>
-      <div className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${isDragging ? 'border-green-400 bg-green-900/20' : 'border-ink-500 hover:border-ink-300 hover:bg-ink-800/50'}`}
-        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={handleDrop}>
+      <div
+        className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${isDragging ? 'border-green-400 bg-green-900/20' : 'border-ink-500 hover:border-ink-300 hover:bg-ink-800/50'}`}
+        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={handleDrop}
+      >
         <input type="file" accept=".csv,.xls,.xlsx" onChange={handleFileInput} className="hidden" id="file-upload" />
-        {isUploading || isPdfParsing ? (
+        {isUploading ? (
           <div className="flex flex-col items-center gap-3">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-green-400"></div>
-            <p className="text-green-300">{isPdfParsing ? '🤖 AI parsing PDF...' : 'Reading file...'}</p>
-            {isPdfParsing && <p className="text-xs text-ink-400">This may take a few seconds</p>}
+            <p className="text-green-300">Reading file...</p>
           </div>
         ) : (
           <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center gap-3">
-            <div className="bg-ink-700 rounded-full p-4">{getFileIcon()}</div>
+            <div className="bg-ink-700 rounded-full p-4">
+              {uploadedFile ? <FileSpreadsheet className="w-8 h-8" /> : <Upload className="w-8 h-8" />}
+            </div>
             <div>
               <p className="font-semibold text-white">Drop file or <span className="text-green-400">browse</span></p>
-              <p className="text-sm text-ink-300 mt-1">CSV or Excel (.xls / .xlsx)</p>
+              <p className="text-sm text-ink-300 mt-1">Supports CSV and Excel (.xls / .xlsx)</p>
             </div>
-            <div className="flex flex-wrap justify-center gap-2 mt-2">
+            <div className="flex gap-2 mt-1">
               <span className="text-[10px] bg-ink-700 px-2 py-1 rounded text-ink-300 border border-ink-600">.csv</span>
               <span className="text-[10px] bg-ink-700 px-2 py-1 rounded text-ink-300 border border-ink-600">.xls</span>
               <span className="text-[10px] bg-ink-700 px-2 py-1 rounded text-ink-300 border border-ink-600">.xlsx</span>
-              <span className="text-[10px] bg-amber-900/50 px-2 py-1 rounded text-amber-300 border border-amber-700 flex items-center gap-1">
-                <Brain className="w-2.5 h-2.5" /> .pdf (AI)
-              </span>
             </div>
           </label>
         )}
