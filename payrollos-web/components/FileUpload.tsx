@@ -65,26 +65,36 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
     });
   };
 
+  const extractPdfText = async (file: File): Promise<string> => {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdfjsLib = await import('pdfjs-dist');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let fullText = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      fullText += content.items.map((item: any) => item.str).join(' ') + '\n';
+    }
+    return fullText.trim();
+  };
+
   const parsePdfWithAI = async (file: File) => {
     setIsPdfParsing(true);
     setParseError(null);
     try {
-      // Extract text from PDF using browser's built-in capability
-      // For server-side, we'd use pdf-parse, but for now we send raw bytes to AI
-      const arrayBuffer = await file.arrayBuffer();
-      const uint8Array = new Uint8Array(arrayBuffer);
-      const text = new TextDecoder('latin1').decode(uint8Array);
+      const text = await extractPdfText(file);
+
+      if (!text || text.length < 20) {
+        setParseError('Could not read text from this PDF. It may be a scanned image. Try Excel or CSV instead.');
+        return;
+      }
 
       const res = await fetch('/api/pdf-parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: text.substring(0, 8000), moduleType }),
       });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || 'PDF parsing failed');
-      }
 
       const ai = await res.json();
 
@@ -103,12 +113,14 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
         setUploadedFile(finalFile);
         setDetectedType(moduleType);
         onFileUpload(finalFile, moduleType);
+      } else if (ai.error === 'No AI key') {
+        setParseError('AI key not configured. Please ask the admin to set GROQ_API_KEY in Vercel settings.');
       } else {
-        setParseError('Could not extract salary data from PDF. Try Excel/CSV instead.');
+        setParseError('Could not extract data from this PDF. Make sure it contains text (not a scanned image). Try Excel or CSV for best results.');
       }
     } catch (error) {
       console.error('PDF parse error:', error);
-      setParseError(error instanceof Error ? error.message : 'PDF parsing failed');
+      setParseError('PDF reading failed. Try Excel or CSV instead.');
     } finally {
       setIsPdfParsing(false);
     }
