@@ -550,7 +550,7 @@ function SceneDone({ tick }: { tick: number }) {
   );
 }
 
-const SCENE_CONTENT: Record<string, (props: { tick: number }) => JSX.Element> = {
+const SCENE_CONTENT: Record<string, (props: { tick: number }) => React.ReactElement> = {
   welcome: SceneWelcome,
   timesheets: SceneTimesheets,
   payroll: ScenePayroll,
