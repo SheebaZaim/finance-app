@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FileSpreadsheet, Download, Clock, Users, DollarSign, TrendingUp, Shield, BarChart3, CheckCircle, FileText } from 'lucide-react';
+import { FileSpreadsheet, Download, Clock, Users, DollarSign, TrendingUp, Shield, BarChart3, CheckCircle, FileText, Layers } from 'lucide-react';
 import {
   generateTimesheetReport,
   generatePayrollRegister,
@@ -13,6 +13,7 @@ import {
   ReportType,
 } from '@/lib/excelReportGenerator';
 import FileUpload from '@/components/FileUpload';
+import WorkbookProcessor from '@/components/WorkbookProcessor';
 import { UploadedFile } from '@/types';
 
 const REPORTS: { value: ReportType; label: string; icon: React.ReactNode; description: string; category: string }[] = [
@@ -27,6 +28,7 @@ const REPORTS: { value: ReportType; label: string; icon: React.ReactNode; descri
 ];
 
 export default function ReportsPage() {
+  const [tab, setTab] = useState<'reports' | 'workbook'>('reports');
   const [file, setFile] = useState<UploadedFile | null>(null);
   const [generated, setGenerated] = useState<string[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -89,9 +91,9 @@ export default function ReportsPage() {
           <FileSpreadsheet className="w-6 h-6 text-white" />
         </div>
         <div className="flex-1">
-          <h1 className="text-xl md:text-2xl font-bold text-white">Report Generator</h1>
+          <h1 className="text-xl md:text-2xl font-bold text-white">Reports & Workbook Processor</h1>
           <p className="text-sm mt-1" style={{ color: '#a3b7d7' }}>
-            Generate Excel reports with Pivot Tables, VLOOKUP, SUMIFS, and formula guides
+            Generate Excel reports or process a multi-sheet workbook across all modules at once
           </p>
         </div>
         {file && (
@@ -106,6 +108,40 @@ export default function ReportsPage() {
         )}
       </div>
 
+      {/* Tab switcher */}
+      <div className="flex gap-2">
+        {[
+          { key: 'reports', label: 'Excel Reports', icon: <FileSpreadsheet className="w-4 h-4" /> },
+          { key: 'workbook', label: 'Multi-Sheet Processor', icon: <Layers className="w-4 h-4" /> },
+        ].map(t => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key as 'reports' | 'workbook')}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all"
+            style={{
+              background: tab === t.key ? '#1a4b8a' : '#0f2b4c',
+              border: `1px solid ${tab === t.key ? '#476faf' : '#1a4b8a'}`,
+              color: tab === t.key ? '#ffffff' : '#a3b7d7',
+            }}
+          >
+            {t.icon}{t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Workbook Processor tab */}
+      {tab === 'workbook' && (
+        <div className="rounded-xl p-5" style={{ background: '#0f2b4c', border: '1px solid #1a4b8a' }}>
+          <p className="text-sm font-semibold text-white mb-1">Multi-Sheet Workbook Processor</p>
+          <p className="text-xs mb-4" style={{ color: '#7593c3' }}>
+            Upload one Excel file with multiple sheets. Each sheet is auto-detected and can be processed for its module independently or all at once.
+          </p>
+          <WorkbookProcessor />
+        </div>
+      )}
+
+      {/* Reports tab */}
+      {tab === 'reports' && <>
       {/* Upload */}
       <div className="rounded-xl border p-5" style={{ background: '#0f2b4c', borderColor: '#1a4b8a' }}>
         <h3 className="text-sm font-semibold text-white mb-3">Upload Data Source</h3>
@@ -165,6 +201,7 @@ export default function ReportsPage() {
           </div>
         </div>
       ))}
+      </>}
     </div>
   );
 }

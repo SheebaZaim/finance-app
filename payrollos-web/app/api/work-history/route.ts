@@ -11,7 +11,13 @@ export async function GET() {
       });
     }
 
-    const [apInvoices, arInvoices, reconciliations, auditLogs] = await Promise.all([
+    const [payrolls, apInvoices, arInvoices, reconciliations, auditLogs] = await Promise.all([
+      prisma.payroll.findMany({
+        where: { userId },
+        include: { employee: { select: { empId: true, name: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      }),
       prisma.aPInvoice.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 100 }),
       prisma.aRInvoice.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 100 }),
       prisma.reconciliation.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 100 }),
@@ -19,10 +25,22 @@ export async function GET() {
     ]);
 
     return NextResponse.json({
-      payrolls: [],
+      payrolls: payrolls.map(p => ({
+        id: p.id,
+        employeeId: p.employee.empId,
+        employeeName: p.employee.name,
+        month: p.month,
+        year: p.year,
+        netPay: Number(p.netPay),
+        grossPay: Number(p.grossPay),
+        status: p.status,
+        createdAt: p.createdAt,
+      })),
       apInvoices: apInvoices.map(i => ({
         id: i.id, invoiceNo: i.invoiceNo, vendor: i.vendor,
-        amount: Number(i.amount), status: i.status, createdAt: i.createdAt,
+        amount: Number(i.amount), status: i.status,
+        agingBucket: i.agingBucket, daysOutstanding: i.daysOutstanding,
+        createdAt: i.createdAt,
       })),
       arInvoices: arInvoices.map(i => ({
         id: i.id, invoiceNo: i.invoiceNo, client: i.client,

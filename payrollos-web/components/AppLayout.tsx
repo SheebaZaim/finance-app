@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Clock, DollarSign, TrendingUp, Shield,
-  FileSpreadsheet, Bot, Menu, X, History, BookOpen, Rocket, Download
+  FileSpreadsheet, Bot, Menu, X, History, BookOpen, Rocket, Download, HelpCircle, BarChart3
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -18,9 +18,10 @@ const NAV_ITEMS = [
   { href: '/ledger', label: 'General Ledger', icon: BookOpen },
   { href: '/ap', label: 'Accounts Payable', icon: TrendingUp },
   { href: '/ar', label: 'Accounts Receivable', icon: Shield },
-  { href: '/reconciliation', label: 'Reconciliation', icon: FileSpreadsheet },
+  { href: '/reconciliation', label: 'Reconciliation', icon: BarChart3 },
   { href: '/reports', label: 'Reports', icon: FileSpreadsheet },
   { href: '/my-work', label: 'My Work', icon: History },
+  { href: '/how-to-use', label: 'How to Use', icon: HelpCircle },
 ];
 
 const TRIAL_DAYS = 7;
