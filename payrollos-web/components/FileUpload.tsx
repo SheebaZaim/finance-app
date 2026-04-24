@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Upload, X, CheckCircle, FileSpreadsheet, File } from 'lucide-react';
+import { Upload, X, CheckCircle, FileSpreadsheet, Layers } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { UploadedFile } from '@/types';
 
@@ -20,6 +20,13 @@ function detectFileType(headers: string[]): string {
   return 'unknown';
 }
 
+function readSheetData(workbook: XLSX.WorkBook, sheetName: string): { data: Record<string, unknown>[]; headers: string[] } {
+  const sheet = workbook.Sheets[sheetName];
+  const data = XLSX.utils.sheet_to_json(sheet, { defval: '' }) as Record<string, unknown>[];
+  const headers = data.length > 0 ? Object.keys(data[0]) : [];
+  return { data, headers };
+}
+
 export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: FileUploadProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -27,42 +34,32 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
   const [detectedType, setDetectedType] = useState<string | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
 
-  const parseCsvExcel = async (file: File): Promise<{ data: Record<string, unknown>[]; headers: string[] }> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          let result: { data: Record<string, unknown>[]; headers: string[] };
-          if (file.name.toLowerCase().endsWith('.csv')) {
-            const text = e.target?.result as string;
-            const lines = text.trim().split('\n').filter(l => l.trim());
-            if (lines.length < 2) { resolve({ data: [], headers: [] }); return; }
-            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-            const data = lines.slice(1).map(line => {
-              const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
-              const row: Record<string, unknown> = {};
-              headers.forEach((h, i) => { const v = values[i]; row[h] = isNaN(Number(v)) || v === '' ? v : Number(v); });
-              return row;
-            });
-            result = { data, headers };
-          } else {
-            const workbook = XLSX.read(e.target?.result, { type: 'array' });
-            const sheet = workbook.Sheets[workbook.SheetNames[0]];
-            const data = XLSX.utils.sheet_to_json(sheet, { defval: '' }) as Record<string, unknown>[];
-            const headers = data.length > 0 ? Object.keys(data[0]) : [];
-            result = { data, headers };
-          }
-          resolve(result);
-        } catch (err) { reject(err); }
-      };
-      reader.onerror = reject;
-      if (file.name.toLowerCase().endsWith('.csv')) reader.readAsText(file);
-      else reader.readAsArrayBuffer(file);
-    });
-  };
+  // Multi-sheet state
+  const [sheetNames, setSheetNames] = useState<string[]>([]);
+  const [workbookRef, setWorkbookRef] = useState<XLSX.WorkBook | null>(null);
+  const [selectedSheet, setSelectedSheet] = useState<string>('');
+
+  const finalize = useCallback((file: UploadedFile, type: string) => {
+    setUploadedFile(file);
+    setDetectedType(type);
+    onFileUpload(file, type);
+  }, [onFileUpload]);
+
+  const handleSheetSelect = useCallback((sheetName: string) => {
+    if (!workbookRef) return;
+    setSelectedSheet(sheetName);
+    const { data, headers } = readSheetData(workbookRef, sheetName);
+    if (data.length === 0) { setParseError('This sheet has no data rows.'); return; }
+    const type = detectFileType(headers);
+    const current = uploadedFile!;
+    finalize({ ...current, data, headers }, type);
+    setParseError(null);
+  }, [workbookRef, uploadedFile, finalize]);
 
   const handleFile = useCallback(async (file: File) => {
     setParseError(null);
+    setSheetNames([]);
+    setWorkbookRef(null);
 
     const validExtensions = ['.csv', '.xls', '.xlsx'];
     if (!validExtensions.some(ext => file.name.toLowerCase().endsWith(ext))) {
@@ -72,25 +69,54 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
 
     setIsUploading(true);
     try {
-      const parsed = await parseCsvExcel(file);
-      if (parsed.data.length === 0) {
-        setParseError('No data rows found. Check your file format.');
-        setIsUploading(false);
-        return;
+      if (file.name.toLowerCase().endsWith('.csv')) {
+        // CSV — single sheet
+        const text = await file.text();
+        const lines = text.trim().split('\n').filter(l => l.trim());
+        if (lines.length < 2) { setParseError('No data rows found.'); setIsUploading(false); return; }
+        const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+        const data = lines.slice(1).map(line => {
+          const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+          const row: Record<string, unknown> = {};
+          headers.forEach((h, i) => { const v = values[i]; row[h] = isNaN(Number(v)) || v === '' ? v : Number(v); });
+          return row;
+        });
+        const type = detectFileType(headers);
+        const f: UploadedFile = { name: file.name, size: file.size, type: file.type, data, headers };
+        finalize(f, type);
+      } else {
+        // Excel — may have multiple sheets
+        const arrayBuffer = await file.arrayBuffer();
+        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+        const sheets = workbook.SheetNames;
+
+        const baseFile: UploadedFile = { name: file.name, size: file.size, type: file.type, data: [], headers: [] };
+        setUploadedFile(baseFile); // set early so sheet selector can update it
+
+        if (sheets.length === 1) {
+          // Single sheet — proceed automatically
+          const { data, headers } = readSheetData(workbook, sheets[0]);
+          if (data.length === 0) { setParseError('No data rows found. Check your file format.'); setIsUploading(false); return; }
+          const type = detectFileType(headers);
+          finalize({ ...baseFile, data, headers }, type);
+        } else {
+          // Multiple sheets — let user pick
+          setWorkbookRef(workbook);
+          setSheetNames(sheets);
+          setSelectedSheet('');
+          // Auto-select first sheet
+          const { data, headers } = readSheetData(workbook, sheets[0]);
+          const type = detectFileType(headers);
+          setSelectedSheet(sheets[0]);
+          if (data.length > 0) finalize({ ...baseFile, data, headers }, type);
+        }
       }
-
-      const type = detectFileType(parsed.headers);
-      const finalFile: UploadedFile = { name: file.name, size: file.size, type: file.type, data: parsed.data, headers: parsed.headers };
-
-      setUploadedFile(finalFile);
-      setDetectedType(type);
-      onFileUpload(finalFile, type);
     } catch {
       setParseError('Error reading file. Make sure it is a valid CSV or Excel file.');
     } finally {
       setIsUploading(false);
     }
-  }, [onFileUpload]);
+  }, [finalize]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault(); setIsDragging(false);
@@ -103,7 +129,10 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
     if (file) handleFile(file);
   }, [handleFile]);
 
-  const clearFile = () => { setUploadedFile(null); setDetectedType(null); setParseError(null); };
+  const clearFile = () => {
+    setUploadedFile(null); setDetectedType(null); setParseError(null);
+    setSheetNames([]); setWorkbookRef(null); setSelectedSheet('');
+  };
 
   if (uploadedFile) {
     return (
@@ -124,6 +153,33 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
             </div>
             <button onClick={clearFile} className="p-1 hover:bg-ink-700 rounded-full"><X className="w-5 h-5 text-ink-300" /></button>
           </div>
+
+          {/* Multi-sheet selector */}
+          {sheetNames.length > 1 && (
+            <div className="mt-3 pt-3" style={{ borderTop: '1px solid rgba(74,222,128,0.2)' }}>
+              <div className="flex items-center gap-2 mb-2">
+                <Layers className="w-3.5 h-3.5 text-green-400" />
+                <span className="text-xs font-medium text-green-300">{sheetNames.length} sheets detected — select one:</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {sheetNames.map(name => (
+                  <button
+                    key={name}
+                    onClick={() => handleSheetSelect(name)}
+                    className="text-xs px-2.5 py-1 rounded-lg font-medium transition-all"
+                    style={{
+                      background: selectedSheet === name ? '#166534' : '#1a3a2a',
+                      border: `1px solid ${selectedSheet === name ? '#22c55e' : '#2d5a3d'}`,
+                      color: selectedSheet === name ? '#86efac' : '#6b9c7a',
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="mt-3 flex flex-wrap gap-1.5">
             {uploadedFile.headers.slice(0, 12).map((h, i) => (
               <span key={i} className="text-xs bg-ink-700 text-ink-200 px-2 py-0.5 rounded border border-ink-600 truncate max-w-[120px]">{h}</span>
@@ -153,11 +209,11 @@ export default function FileUpload({ onFileUpload, moduleType = 'payroll' }: Fil
         ) : (
           <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center gap-3">
             <div className="bg-ink-700 rounded-full p-4">
-              {uploadedFile ? <FileSpreadsheet className="w-8 h-8" /> : <Upload className="w-8 h-8" />}
+              <Upload className="w-8 h-8" />
             </div>
             <div>
               <p className="font-semibold text-white">Drop file or <span className="text-green-400">browse</span></p>
-              <p className="text-sm text-ink-300 mt-1">Supports CSV and Excel (.xls / .xlsx)</p>
+              <p className="text-sm text-ink-300 mt-1">Supports CSV and Excel (.xls / .xlsx) — multi-sheet supported</p>
             </div>
             <div className="flex gap-2 mt-1">
               <span className="text-[10px] bg-ink-700 px-2 py-1 rounded text-ink-300 border border-ink-600">.csv</span>

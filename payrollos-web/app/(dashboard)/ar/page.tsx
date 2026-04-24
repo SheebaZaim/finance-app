@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import ModulePage from '@/components/ModulePage';
-import { Shield, BookOpen } from 'lucide-react';
+import { Shield, BookOpen, Database } from 'lucide-react';
 
 interface LedgerEntry {
   id: string;
@@ -13,7 +13,83 @@ interface LedgerEntry {
   credit: number;
 }
 
+interface ARRecord {
+  id: string;
+  invoiceNo: string;
+  client: string;
+  amount: number;
+  amountReceived: number;
+  status: string;
+  createdAt: string;
+}
+
 const fmt = (n: number) => 'PKR ' + Number(n).toLocaleString('en-PK', { minimumFractionDigits: 2 });
+
+function ARSavedInvoices() {
+  const [records, setRecords] = useState<ARRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/work-history')
+      .then(r => r.json())
+      .then(data => setRecords((data.arInvoices || []).slice(0, 10)))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading || records.length === 0) return null;
+
+  const totalAmt = records.reduce((s, r) => s + Number(r.amount), 0);
+  const totalReceived = records.reduce((s, r) => s + Number(r.amountReceived), 0);
+  const outstanding = totalAmt - totalReceived;
+
+  return (
+    <div className="rounded-xl p-5 mb-2" style={{ background: '#0f1a2e', border: '1px solid #1a3060' }}>
+      <div className="flex items-center gap-2 mb-4">
+        <Database className="w-4 h-4" style={{ color: '#818cf8' }} />
+        <h3 className="text-sm font-semibold text-white">Saved AR Invoices — From Database</h3>
+        <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: '#1a2a5c', color: '#93c5fd' }}>{records.length} records</span>
+      </div>
+      <div className="grid grid-cols-3 gap-3 mb-4">
+        {[
+          { label: 'Total Invoiced', value: totalAmt, color: '#818cf8' },
+          { label: 'Total Collected', value: totalReceived, color: '#10b981' },
+          { label: 'Outstanding', value: outstanding, color: outstanding > 0 ? '#f59e0b' : '#10b981' },
+        ].map(c => (
+          <div key={c.label} className="rounded-lg p-3 text-center" style={{ background: '#060d1e', border: '1px solid #1a3060' }}>
+            <p className="text-xs mb-1" style={{ color: '#93a8d7' }}>{c.label}</p>
+            <p className="text-sm font-bold" style={{ color: c.color }}>{fmt(c.value)}</p>
+          </div>
+        ))}
+      </div>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+        <thead>
+          <tr style={{ borderBottom: '1px solid #1a3060' }}>
+            {['Invoice', 'Client', 'Amount', 'Received', 'Status'].map(h => (
+              <th key={h} style={{ padding: '6px 8px', textAlign: 'left', color: '#93a8d7', fontWeight: 600 }}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {records.map(r => (
+            <tr key={r.id} style={{ borderBottom: '1px solid #060d1e' }}>
+              <td style={{ padding: '6px 8px', color: '#7593c3' }}>{r.invoiceNo}</td>
+              <td style={{ padding: '6px 8px', color: 'white' }}>{r.client}</td>
+              <td style={{ padding: '6px 8px', color: '#818cf8' }}>{fmt(r.amount)}</td>
+              <td style={{ padding: '6px 8px', color: '#10b981' }}>{fmt(r.amountReceived)}</td>
+              <td style={{ padding: '6px 8px' }}>
+                <span style={{
+                  padding: '2px 6px', borderRadius: 4, fontSize: 10, fontWeight: 600,
+                  background: r.status === 'OVERDUE' ? '#3d0f0f' : r.status === 'COLLECTED' ? '#0d3320' : '#1e2a00',
+                  color: r.status === 'OVERDUE' ? '#f87171' : r.status === 'COLLECTED' ? '#4ade80' : '#a3e635',
+                }}>{r.status}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function ARLedgerSummary() {
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
@@ -82,6 +158,7 @@ function ARLedgerSummary() {
 export default function ARPage() {
   return (
     <div>
+      <ARSavedInvoices />
       <ARLedgerSummary />
       <ModulePage
         title="Accounts Receivable"

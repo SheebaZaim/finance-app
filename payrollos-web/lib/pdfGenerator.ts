@@ -1,12 +1,5 @@
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
-
-declare module 'jspdf' {
-  interface jsPDF {
-    autoTable: (options: Record<string, unknown>) => jsPDF;
-    lastAutoTable: { finalY: number };
-  }
-}
+import autoTable from 'jspdf-autotable';
 
 export function generatePDF(
   title: string,
@@ -17,7 +10,6 @@ export function generatePDF(
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
 
-  // Header
   doc.setFontSize(20);
   doc.setTextColor(30, 64, 175);
   doc.text('PayrollOS', pageWidth / 2, 15, { align: 'center' });
@@ -30,20 +22,17 @@ export function generatePDF(
   doc.setTextColor(150, 150, 150);
   doc.text(`Generated: ${new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })}`, pageWidth / 2, 29, { align: 'center' });
 
-  // Draw line under header
   doc.setDrawColor(30, 64, 175);
   doc.setLineWidth(0.5);
   doc.line(14, 33, pageWidth - 14, 33);
 
   let startY = 40;
 
-  // Summary section if provided
   if (summary && summary.length > 0) {
     doc.setFontSize(11);
     doc.setTextColor(30, 64, 175);
     doc.text('Summary', 14, startY);
     startY += 6;
-
     doc.setFontSize(9);
     doc.setTextColor(50, 50, 50);
     summary.forEach((item) => {
@@ -53,32 +42,18 @@ export function generatePDF(
     startY += 5;
   }
 
-  // Table
-  (doc as any).autoTable({
+  autoTable(doc, {
     startY,
     head: [headers],
     body: rows,
     theme: 'grid',
-    headStyles: {
-      fillColor: [30, 64, 175],
-      textColor: 255,
-      fontStyle: 'bold',
-      fontSize: 8,
-      halign: 'center',
-    },
-    bodyStyles: {
-      fontSize: 7,
-      textColor: 50,
-      halign: 'center',
-    },
-    alternateRowStyles: {
-      fillColor: [239, 246, 255],
-    },
+    headStyles: { fillColor: [30, 64, 175], textColor: 255, fontStyle: 'bold', fontSize: 8, halign: 'center' },
+    bodyStyles: { fontSize: 7, textColor: 50, halign: 'center' },
+    alternateRowStyles: { fillColor: [239, 246, 255] },
     margin: { top: 10, left: 14, right: 14 },
     styles: { cellPadding: 3, overflow: 'linebreak' },
   });
 
-  // Footer
   const pageCount = (doc as any).internal.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
@@ -104,8 +79,6 @@ export function printPDF(doc: jsPDF) {
   const url = URL.createObjectURL(pdfBlob);
   const printWindow = window.open(url, '_blank');
   if (printWindow) {
-    printWindow.onload = () => {
-      printWindow.print();
-    };
+    printWindow.onload = () => { printWindow.print(); };
   }
 }

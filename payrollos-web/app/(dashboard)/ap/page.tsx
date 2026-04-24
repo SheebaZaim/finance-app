@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import ModulePage from '@/components/ModulePage';
-import { TrendingUp, BookOpen } from 'lucide-react';
+import { TrendingUp, BookOpen, Database } from 'lucide-react';
 
 interface LedgerEntry {
   id: string;
@@ -13,7 +13,83 @@ interface LedgerEntry {
   credit: number;
 }
 
+interface APRecord {
+  id: string;
+  invoiceNo: string;
+  vendor: string;
+  amount: number;
+  status: string;
+  agingBucket: string;
+  daysOutstanding: number;
+  createdAt: string;
+}
+
 const fmt = (n: number) => 'PKR ' + Number(n).toLocaleString('en-PK', { minimumFractionDigits: 2 });
+
+function APSavedInvoices() {
+  const [records, setRecords] = useState<APRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/work-history')
+      .then(r => r.json())
+      .then(data => setRecords((data.apInvoices || []).slice(0, 10)))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading || records.length === 0) return null;
+
+  const totalAmt = records.reduce((s, r) => s + Number(r.amount), 0);
+  const overdue = records.filter(r => r.status === 'OVERDUE');
+
+  return (
+    <div className="rounded-xl p-5 mb-2" style={{ background: '#1a1000', border: '1px solid #3d2a00' }}>
+      <div className="flex items-center gap-2 mb-4">
+        <Database className="w-4 h-4" style={{ color: '#f97316' }} />
+        <h3 className="text-sm font-semibold text-white">Saved AP Invoices — From Database</h3>
+        <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: '#3d2a00', color: '#fb923c' }}>{records.length} records</span>
+      </div>
+      <div className="grid grid-cols-3 gap-3 mb-4">
+        {[
+          { label: 'Total Value', value: totalAmt, color: '#f97316' },
+          { label: 'Overdue Count', value: overdue.length, color: '#ef4444', isCount: true },
+          { label: 'Overdue Amount', value: overdue.reduce((s, r) => s + Number(r.amount), 0), color: '#ef4444' },
+        ].map(c => (
+          <div key={c.label} className="rounded-lg p-3 text-center" style={{ background: '#0a0800', border: '1px solid #3d2a00' }}>
+            <p className="text-xs mb-1" style={{ color: '#a37c5a' }}>{c.label}</p>
+            <p className="text-sm font-bold" style={{ color: c.color }}>{c.isCount ? c.value : fmt(c.value as number)}</p>
+          </div>
+        ))}
+      </div>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+        <thead>
+          <tr style={{ borderBottom: '1px solid #3d2a00' }}>
+            {['Invoice', 'Vendor', 'Amount', 'Aging', 'Status'].map(h => (
+              <th key={h} style={{ padding: '6px 8px', textAlign: 'left', color: '#a37c5a', fontWeight: 600 }}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {records.map(r => (
+            <tr key={r.id} style={{ borderBottom: '1px solid #0a0800' }}>
+              <td style={{ padding: '6px 8px', color: '#7593c3' }}>{r.invoiceNo}</td>
+              <td style={{ padding: '6px 8px', color: 'white' }}>{r.vendor}</td>
+              <td style={{ padding: '6px 8px', color: '#f97316' }}>{fmt(r.amount)}</td>
+              <td style={{ padding: '6px 8px', color: '#a37c5a' }}>{r.agingBucket || '—'}</td>
+              <td style={{ padding: '6px 8px' }}>
+                <span style={{
+                  padding: '2px 6px', borderRadius: 4, fontSize: 10, fontWeight: 600,
+                  background: r.status === 'OVERDUE' ? '#3d0f0f' : r.status === 'PAID' ? '#0d3320' : '#1e2a00',
+                  color: r.status === 'OVERDUE' ? '#f87171' : r.status === 'PAID' ? '#4ade80' : '#a3e635',
+                }}>{r.status}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function APLedgerSummary() {
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
@@ -82,6 +158,7 @@ function APLedgerSummary() {
 export default function APPage() {
   return (
     <div>
+      <APSavedInvoices />
       <APLedgerSummary />
       <ModulePage
         title="Accounts Payable"
