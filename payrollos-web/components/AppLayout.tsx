@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Clock, DollarSign, TrendingUp, Shield,
-  FileSpreadsheet, Bot, Menu, X, History, BookOpen, Rocket, Download, HelpCircle, BarChart3
+  FileSpreadsheet, Bot, Menu, X, History, BookOpen, Rocket, Download, HelpCircle, BarChart3, Play
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -21,6 +21,7 @@ const NAV_ITEMS = [
   { href: '/reconciliation', label: 'Reconciliation', icon: BarChart3 },
   { href: '/reports', label: 'Reports', icon: FileSpreadsheet },
   { href: '/my-work', label: 'My Work', icon: History },
+  { href: '/app-tour', label: '▶ App Demo Tour', icon: Play },
   { href: '/how-to-use', label: 'How to Use', icon: HelpCircle },
 ];
 
