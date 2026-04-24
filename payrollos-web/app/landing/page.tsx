@@ -7,6 +7,7 @@ import {
   ArrowRight, Star, Zap, Users, Building2, GraduationCap, X, Copy, PlayCircle
 } from 'lucide-react';
 import { useState } from 'react';
+import { useUser } from '@clerk/nextjs';
 
 const SUPPORT_EMAIL = 'sheeba.zaim@gmail.com';
 
@@ -127,6 +128,8 @@ function CopyEmailButton({ label, style, className }: { label: string; style?: R
 
 export default function LandingPage() {
   const [showContact, setShowContact] = useState(false);
+  const { isSignedIn } = useUser();
+  const appHref = isSignedIn ? '/' : '/sign-in';
 
   return (
     <div style={{ background: '#0a1f38', minHeight: '100vh', color: '#ffffff' }}>
@@ -140,11 +143,11 @@ export default function LandingPage() {
         </Link>
         <div className="flex items-center gap-3">
           <Link
-            href="/"
+            href={appHref}
             className="hidden sm:inline-flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-all"
             style={{ color: '#a3b7d7', background: '#0f2b4c', border: '1px solid #1a4b8a' }}
           >
-            Open App
+            {isSignedIn ? 'Open App' : 'Sign In'}
           </Link>
           <CopyEmailButton
             label="Copy Support Email"
@@ -283,12 +286,12 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-wrap gap-3 justify-center md:justify-start">
               <Link
-                href="/"
+                href={appHref}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all"
                 style={{ background: 'linear-gradient(135deg, #1a4b8a, #476faf)', border: '1px solid #476faf' }}
               >
                 <Download className="w-4 h-4" />
-                Open App &amp; Install
+                {isSignedIn ? 'Open App' : 'Get Started Free'}
               </Link>
               <div className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm" style={{ background: '#0a1f38', border: '1px solid #1a4b8a', color: '#a3b7d7' }}>
                 <CheckCircle className="w-4 h-4 text-green-400" />
@@ -394,11 +397,11 @@ export default function LandingPage() {
               style={{ background: 'linear-gradient(135deg, #1a4b8a, #476faf)', border: '1px solid #476faf' }}
             />
             <Link
-              href="/"
+              href={appHref}
               className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-medium transition-all"
               style={{ background: '#153d70', border: '1px solid #1a4b8a', color: '#a3b7d7' }}
             >
-              Open App Now
+              {isSignedIn ? 'Open App Now' : 'Sign In to App'}
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

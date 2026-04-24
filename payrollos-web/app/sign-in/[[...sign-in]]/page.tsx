@@ -5,6 +5,7 @@ export default function SignInPage() {
   return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: '#0a1f38' }}>
       <SignIn
+        forceRedirectUrl="/"
         appearance={{
           elements: {
             rootBox: 'mx-auto',
