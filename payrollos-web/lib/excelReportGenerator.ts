@@ -32,69 +32,86 @@ export function generateTimesheetReport(data: Record<string, unknown>[]): string
 export function generatePayrollRegister(data: Record<string, unknown>[]): string {
   const wb = XLSX.utils.book_new();
 
-  // Payroll Data Sheet with formulas
-  const headers = Object.keys(data[0] || {});
-  const rows = data.map(row => {
-    const newRow: Record<string, unknown> = {};
-    headers.forEach(h => {
-      newRow[h] = row[h];
-    });
-    return newRow;
-  });
-
-  const ws = XLSX.utils.json_to_sheet(rows);
+  // Sheet 1: Full Payroll Register
+  const ws = XLSX.utils.json_to_sheet(data);
   XLSX.utils.book_append_sheet(wb, ws, 'Payroll Register');
 
-  // VLOOKUP Sheet
-  const vlookupData = data.map(row => ({
-    emp_id: row['emp_id'] || row['Emp ID'] || row['Employee ID'],
-    name: row['name'] || row['Name'] || row['Employee Name'],
-    department: row['department'] || row['Department'] || row['Dept'],
-    gross: row['gross_pay'] || row['Gross Pay'] || row['gross'] || 0,
-  }));
-
-  const wsLookup = XLSX.utils.json_to_sheet(vlookupData);
-  XLSX.utils.book_append_sheet(wb, wsLookup, 'Employee Lookup');
-
-  // Add VLOOKUP formula example
-  const formulaRow = {
-    A: 'VLOOKUP Example',
-    B: 'Enter Employee ID:',
-    C: 'D2',
-    D: '',
-    E: '',
-    F: `=VLOOKUP(C2,'Employee Lookup'!A:D,4,FALSE)`,
-    G: 'Lookup Gross Pay by Employee ID',
-  };
-  XLSX.utils.sheet_add_aoa(wsLookup, [Object.values(formulaRow)], { origin: -1 });
-
-  // Pivot-ready data
+  // Sheet 2: Pivot-Ready Data (clean columns for pivot table creation)
   const pivotData = data.map(row => ({
     Department: row['department'] || row['Department'] || 'Unknown',
     Employee: row['name'] || row['Name'] || 'Unknown',
+    Emp_ID: row['emp_id'] || row['Emp ID'] || row['Employee ID'] || '',
     Basic_Salary: Number(row['basic_salary'] || row['Basic Salary'] || 0),
     Gross_Pay: Number(row['gross_pay'] || row['Gross Pay'] || row['gross'] || 0),
     Net_Pay: Number(row['net_pay'] || row['Net Pay'] || row['net'] || 0),
     Deductions: Number(row['total_deductions'] || row['Total Deductions'] || 0),
+    Income_Tax: Number(row['income_tax'] || row['Income Tax'] || 0),
+    EOBI: Number(row['eobi_employee'] || row['EOBI'] || 0),
+    Status: row['status'] || 'PENDING',
   }));
-
   const wsPivot = XLSX.utils.json_to_sheet(pivotData);
   XLSX.utils.book_append_sheet(wb, wsPivot, 'Pivot Ready Data');
 
-  // Add SUMIFS instruction
-  const instructions = [
-    { A: 'Excel Formulas Reference', B: '', C: '' },
-    { A: 'Formula', B: 'Description', C: 'Formula' },
-    { A: 'OT Calculation', B: '=MAX(0, hours-40) * rate * 1.5', C: '' },
-    { A: 'Net Pay', B: '=gross - eobi - income_tax - loan - lwp', C: '' },
-    { A: 'EOBI Deduction', B: '=MIN(gross * 0.01, 370)', C: '' },
-    { A: 'Department Total', B: '=SUMIFS(Net_Pay, Department, "Operations")', C: '' },
-    { A: 'Avg Salary by Dept', B: '=AVERAGEIF(Department, "HR", Gross_Pay)', C: '' },
-    { A: 'Count by Dept', B: '=COUNTIF(Department, "IT")', C: '' },
-  ];
+  // Sheet 3: VLOOKUP helper — lookup table + live formula row
+  const lookupRows = data.map(row => ([
+    row['emp_id'] || row['Emp ID'] || row['Employee ID'] || '',
+    row['name'] || row['Name'] || 'Unknown',
+    row['department'] || row['Department'] || 'Unknown',
+    Number(row['gross_pay'] || row['Gross Pay'] || 0),
+    Number(row['net_pay'] || row['Net Pay'] || 0),
+  ]));
+  const wsLookup = XLSX.utils.aoa_to_sheet([
+    ['EMP_ID', 'Name', 'Department', 'Gross_Pay', 'Net_Pay'],
+    ...lookupRows,
+    [],
+    ['--- VLOOKUP Usage ---', '', '', '', ''],
+    ['Enter Emp ID here →', lookupRows[0]?.[0] || 'EMP001', '', '', ''],
+    ['Gross Pay Result:', { f: `=IFERROR(VLOOKUP(B${lookupRows.length + 5},'Employee Lookup'!A:D,4,FALSE),"Not Found")` }, '', '', ''],
+    ['Net Pay Result:', { f: `=IFERROR(VLOOKUP(B${lookupRows.length + 5},'Employee Lookup'!A:E,5,FALSE),"Not Found")` }, '', '', ''],
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsLookup, 'Employee Lookup');
 
-  const wsFormulas = XLSX.utils.json_to_sheet(instructions);
-  XLSX.utils.book_append_sheet(wb, wsFormulas, 'Formulas Guide');
+  // Sheet 4: Department SUMIFS — live formulas
+  const depts = [...new Set(data.map(r => String(r['department'] || r['Department'] || 'Unknown')))];
+  const n = pivotData.length;
+  const sumRows: unknown[][] = [
+    ['Department', 'Employee Count', 'Total Gross (SUMIFS)', 'Total Net (SUMIFS)', 'Avg Gross (AVERAGEIF)'],
+  ];
+  depts.forEach((dept, i) => {
+    const row = i + 2;
+    sumRows.push([
+      dept,
+      { f: `=COUNTIF('Pivot Ready Data'!A:A,"${dept}")` },
+      { f: `=SUMIFS('Pivot Ready Data'!E:E,'Pivot Ready Data'!A:A,"${dept}")` },
+      { f: `=SUMIFS('Pivot Ready Data'!F:F,'Pivot Ready Data'!A:A,"${dept}")` },
+      { f: `=AVERAGEIF('Pivot Ready Data'!A:A,"${dept}",'Pivot Ready Data'!E:E)` },
+    ]);
+  });
+  // Totals row
+  sumRows.push([
+    'TOTAL',
+    { f: `=SUM(B2:B${depts.length + 1})` },
+    { f: `=SUM(C2:C${depts.length + 1})` },
+    { f: `=SUM(D2:D${depts.length + 1})` },
+    '',
+  ]);
+  const wsSumifs = XLSX.utils.aoa_to_sheet(sumRows);
+  XLSX.utils.book_append_sheet(wb, wsSumifs, 'SUMIFS by Department');
+
+  // Sheet 5: Formulas Guide
+  const wsGuide = XLSX.utils.aoa_to_sheet([
+    ['Formula', 'Description', 'Example'],
+    ['VLOOKUP', 'Find employee data by ID', `=VLOOKUP(A2,'Employee Lookup'!A:E,4,FALSE)`],
+    ['SUMIFS', 'Sum salaries by department', `=SUMIFS(Net_Pay_column, Dept_column, "HR")`],
+    ['AVERAGEIF', 'Average salary by department', `=AVERAGEIF(Dept_column, "Finance", Gross_col)`],
+    ['COUNTIF', 'Count employees by department', `=COUNTIF(Dept_column, "IT")`],
+    ['Gross Pay', 'Basic + HRA + Medical + Conveyance + OT', '=basic + hra + med + conv + ot'],
+    ['EOBI Deduction', '1% of gross, max PKR 370', '=MIN(gross*0.01, 370)'],
+    ['Net Pay', 'Gross minus all deductions', '=gross - eobi - tax - loan - lwp'],
+    ['OT Pay', '1.5x rate for hours over 40/week', '=MAX(0, hrs-40) * rate * 1.5'],
+    ['FBR Tax', 'Annual income tax / 12 months', 'See FBR slab table'],
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsGuide, 'Formulas Guide');
 
   return writeExcel(wb, 'Payroll_Register');
 }
@@ -279,7 +296,6 @@ export function generateDepartmentWiseReport(data: Record<string, unknown>[]): s
     Total_Gross: Math.round(stats.totalGross * 100) / 100,
     Total_Net: Math.round(stats.totalNet * 100) / 100,
     Avg_Gross: Math.round((stats.totalGross / stats.count) * 100) / 100,
-    SUMIFS_Formula: `=SUMIFS(Net_Pay, Department, "${dept}")`,
   }));
 
   const wsDept = XLSX.utils.json_to_sheet(deptData);

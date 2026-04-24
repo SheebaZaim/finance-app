@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import {
   CheckCircle, AlertTriangle, XCircle, ChevronDown, ChevronUp,
-  Download, Printer, Copy, Clock, Users, DollarSign, TrendingUp, Shield, BarChart3
+  Download, Printer, Copy, Clock, Users, DollarSign, TrendingUp, Shield, BarChart3, FileText
 } from 'lucide-react';
 import { generatePDF, downloadPDF, printPDF } from '@/lib/pdfGenerator';
 import { exportToCSV, exportToJSON } from '@/lib/exportUtils';
+import autoTable from 'jspdf-autotable';
+import jsPDF from 'jspdf';
 
 type ModuleType = 'timesheet' | 'payroll' | 'ap' | 'ar' | 'reconciliation';
 
@@ -72,6 +74,105 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
     Object.entries(result).forEach(([k, v]) => { if (!Array.isArray(v) && typeof v !== 'object') rows.push([k, String(v)]); });
     const doc = generatePDF(config.title, headers, rows);
     printPDF(doc);
+  };
+
+  const handleSalarySlips = () => {
+    if (type !== 'payroll' || !Array.isArray(result.employees)) return;
+    const employees = result.employees as Record<string, unknown>[];
+    const doc = new jsPDF();
+    const pw = doc.internal.pageSize.getWidth();
+
+    employees.forEach((emp, idx) => {
+      if (idx > 0) doc.addPage();
+      const fmt = (n: unknown) => 'PKR ' + Number(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 2 });
+
+      // Header
+      doc.setFillColor(30, 64, 175);
+      doc.rect(0, 0, pw, 28, 'F');
+      doc.setFontSize(16); doc.setTextColor(255, 255, 255);
+      doc.text('PayrollOS', pw / 2, 10, { align: 'center' });
+      doc.setFontSize(11);
+      doc.text('SALARY SLIP', pw / 2, 18, { align: 'center' });
+      doc.setFontSize(8);
+      doc.text(String(result.payPeriod || new Date().toLocaleString('en-PK', { month: 'long', year: 'numeric' })), pw / 2, 24, { align: 'center' });
+
+      // Employee info
+      doc.setTextColor(50, 50, 50); doc.setFontSize(9);
+      let y = 34;
+      const leftCol = [
+        ['Employee ID', String(emp.empId)],
+        ['Name', String(emp.name)],
+        ['Department', String(emp.department)],
+        ['Status', String(emp.status)],
+      ];
+      leftCol.forEach(([label, val]) => {
+        doc.setFont('helvetica', 'bold'); doc.text(label + ':', 14, y);
+        doc.setFont('helvetica', 'normal'); doc.text(val, 55, y);
+        y += 6;
+      });
+
+      y += 2;
+      doc.setDrawColor(30, 64, 175); doc.setLineWidth(0.3);
+      doc.line(14, y, pw - 14, y); y += 5;
+
+      // Earnings and Deductions side by side
+      const earningsRows = [
+        ['Basic Salary', fmt(emp.basicSalary)],
+        ['House Rent', fmt(emp.houseRent)],
+        ['Medical Allowance', fmt(emp.medicalAllow)],
+        ['Conveyance', fmt(emp.conveyance)],
+        ['Other Allowance', fmt(emp.otherAllowance)],
+        ['Overtime Pay', fmt(emp.overtimePay)],
+      ];
+      const deductionsRows = [
+        ['EOBI (Employee)', fmt(emp.eobiEmployee)],
+        ['Income Tax', fmt(emp.incomeTax)],
+        ['Loan Deduction', fmt(emp.monthlyLoanDeduction)],
+        ['Leave Without Pay', fmt(emp.leaveWithoutPay)],
+        ['Other Deduction', fmt(emp.otherDeduction)],
+      ];
+
+      autoTable(doc, {
+        startY: y,
+        head: [['Earnings', 'Amount']],
+        body: earningsRows,
+        theme: 'grid',
+        tableWidth: (pw - 28) / 2,
+        margin: { left: 14 },
+        headStyles: { fillColor: [16, 185, 129], textColor: 255, fontSize: 8, fontStyle: 'bold' },
+        bodyStyles: { fontSize: 7.5 },
+        styles: { cellPadding: 2.5 },
+      });
+
+      autoTable(doc, {
+        startY: y,
+        head: [['Deductions', 'Amount']],
+        body: deductionsRows,
+        theme: 'grid',
+        tableWidth: (pw - 28) / 2,
+        margin: { left: pw / 2 + 1 },
+        headStyles: { fillColor: [239, 68, 68], textColor: 255, fontSize: 8, fontStyle: 'bold' },
+        bodyStyles: { fontSize: 7.5 },
+        styles: { cellPadding: 2.5 },
+      });
+
+      const afterY = (doc as any).lastAutoTable.finalY + 6;
+
+      // Net pay summary bar
+      doc.setFillColor(30, 64, 175);
+      doc.rect(14, afterY, pw - 28, 10, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+      doc.text('GROSS PAY: ' + fmt(emp.grossPay), 20, afterY + 7);
+      doc.text('NET PAY: ' + fmt(emp.netPay), pw - 20, afterY + 7, { align: 'right' });
+
+      // Footer
+      const fy = afterY + 22;
+      doc.setTextColor(150, 150, 150); doc.setFontSize(7); doc.setFont('helvetica', 'normal');
+      doc.text('This is a computer-generated salary slip and does not require a signature.', pw / 2, fy, { align: 'center' });
+      doc.text(`Generated: ${new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })}`, pw / 2, fy + 5, { align: 'center' });
+    });
+
+    doc.save(`Salary_Slips_${result.payPeriod || 'payroll'}_${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
   const handleExportCSV = () => {
@@ -284,6 +385,16 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
               {btn.label}
             </button>
           ))}
+          {type === 'payroll' && Array.isArray(result.employees) && (result.employees as unknown[]).length > 0 && (
+            <button
+              onClick={handleSalarySlips}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all hover:shadow-md"
+              style={{ background: 'linear-gradient(135deg, #0d3320, #166534)', border: '1px solid #22c55e', color: '#86efac' }}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Salary Slips (All)
+            </button>
+          )}
         </div>
       </div>
 
