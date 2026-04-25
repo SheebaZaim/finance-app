@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   CheckCircle, AlertTriangle, XCircle, ChevronDown, ChevronUp,
-  Download, Printer, Copy, Clock, Users, DollarSign, TrendingUp, Shield, BarChart3, FileText
+  Download, Printer, Copy, Clock, Users, DollarSign, TrendingUp, Shield, BarChart3, FileText, Mail, X
 } from 'lucide-react';
 import { generatePDF, downloadPDF, printPDF } from '@/lib/pdfGenerator';
 import { exportToCSV, exportToJSON } from '@/lib/exportUtils';
@@ -17,8 +17,17 @@ interface ReportDisplayProps {
   result: Record<string, unknown>;
 }
 
+interface GmailModal {
+  invoiceNo: string;
+  client: string;
+  amount: string;
+  outstanding: string;
+}
+
 export default function ReportDisplay({ type, result }: ReportDisplayProps) {
   const [expanded, setExpanded] = useState(false);
+  const [gmailModal, setGmailModal] = useState<GmailModal | null>(null);
+  const [recipientEmail, setRecipientEmail] = useState('');
 
   const statusIcon = (status: string) => {
     if (status === 'SUCCESS') return <CheckCircle className="w-5 h-5 text-green-400" />;
@@ -283,13 +292,15 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
         'Aging': i.agingBucket, 'Status': i.status,
       }));
     } else if (type === 'ar' && Array.isArray(result.invoices)) {
-      headers = ['Invoice', 'Client', 'Amount', 'Received', 'Outstanding', 'Days Overdue', 'Status'];
-      rows = (result.invoices as Record<string, unknown>[]).map(i => ({
+      const arInvoices = result.invoices as Record<string, unknown>[];
+      headers = ['Invoice', 'Client', 'Amount', 'Received', 'Outstanding', 'Days Overdue', 'Status', ''];
+      rows = arInvoices.map(i => ({
         'Invoice': i.invoiceNo, 'Client': i.client,
         'Amount': `PKR ${Number(i.amount || 0).toLocaleString()}`,
         'Received': `PKR ${Number(i.amountReceived || 0).toLocaleString()}`,
         'Outstanding': `PKR ${Number(i.amountOutstanding || 0).toLocaleString()}`,
         'Days Overdue': i.daysOverdue, 'Status': i.status,
+        '__raw': i,
       }));
     } else if (type === 'reconciliation') {
       const unmatched = [
@@ -327,11 +338,38 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
               <tbody>
                 {rows.map((row, idx) => (
                   <tr key={idx} style={{ background: idx % 2 === 0 ? '#061324' : '#0a1f38', borderTop: '1px solid #1a4b8a' }}>
-                    {headers.map(h => (
-                      <td key={h} className="px-4 py-2.5 text-white whitespace-nowrap max-w-[200px] truncate">
-                        {String(row[h] ?? '')}
-                      </td>
-                    ))}
+                    {headers.map(h => {
+                      if (h === '') {
+                        const raw = row['__raw'] as Record<string, unknown> | undefined;
+                        if (!raw) return <td key="action" />;
+                        return (
+                          <td key="action" className="px-3 py-2">
+                            <button
+                              onClick={() => {
+                                setGmailModal({
+                                  invoiceNo: String(raw.invoiceNo ?? ''),
+                                  client: String(raw.client ?? ''),
+                                  amount: `PKR ${Number(raw.amount || 0).toLocaleString()}`,
+                                  outstanding: `PKR ${Number(raw.amountOutstanding || 0).toLocaleString()}`,
+                                });
+                                setRecipientEmail('');
+                              }}
+                              className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium whitespace-nowrap"
+                              style={{ background: '#1a2a5c', border: '1px solid #3b82f6', color: '#93c5fd' }}
+                            >
+                              <Mail className="w-3 h-3" />
+                              Remind
+                            </button>
+                          </td>
+                        );
+                      }
+                      if (h === '__raw') return null;
+                      return (
+                        <td key={h} className="px-4 py-2.5 text-white whitespace-nowrap max-w-[200px] truncate">
+                          {String(row[h] ?? '')}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>
@@ -373,7 +411,6 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
             { label: 'Print', action: handlePrint },
             { label: 'CSV', action: handleExportCSV },
             { label: 'JSON', action: () => exportToJSON(result, `${type}_report`) },
-            { label: 'Copy', action: () => navigator.clipboard.writeText(JSON.stringify(result, null, 2)) },
           ].map(btn => (
             <button
               key={btn.label}
@@ -406,6 +443,79 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
 
       {/* Detail Table */}
       {renderDetailTable()}
+
+      {/* Gmail Send Modal */}
+      {gmailModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="rounded-2xl p-6 w-full max-w-md shadow-2xl" style={{ background: '#0f2b4c', border: '1px solid #1a4b8a' }}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Mail className="w-5 h-5 text-blue-400" />
+                <h3 className="font-bold text-white">Send Payment Reminder</h3>
+              </div>
+              <button onClick={() => setGmailModal(null)} className="p-1 rounded hover:bg-white/10">
+                <X className="w-4 h-4" style={{ color: '#a3b7d7' }} />
+              </button>
+            </div>
+
+            <div className="space-y-3 mb-4 text-sm p-3 rounded-lg" style={{ background: '#061324', border: '1px solid #1a3060' }}>
+              <div className="flex justify-between">
+                <span style={{ color: '#7593c3' }}>Invoice</span>
+                <span className="text-white font-medium">{gmailModal.invoiceNo}</span>
+              </div>
+              <div className="flex justify-between">
+                <span style={{ color: '#7593c3' }}>Client</span>
+                <span className="text-white">{gmailModal.client}</span>
+              </div>
+              <div className="flex justify-between">
+                <span style={{ color: '#7593c3' }}>Outstanding</span>
+                <span className="font-bold" style={{ color: '#f59e0b' }}>{gmailModal.outstanding}</span>
+              </div>
+            </div>
+
+            <div className="mb-3">
+              <label className="block text-xs font-medium mb-1" style={{ color: '#a3b7d7' }}>Recipient Email *</label>
+              <input
+                type="email"
+                value={recipientEmail}
+                onChange={e => setRecipientEmail(e.target.value)}
+                placeholder="client@company.com"
+                className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none"
+                style={{ background: '#061324', border: '1px solid #1a4b8a' }}
+              />
+            </div>
+
+            <p className="text-xs mb-4" style={{ color: '#7593c3' }}>
+              Clicking Send will open a new tab where you authorise PayrollOS to send one email from your Gmail account.
+            </p>
+
+            <div className="flex gap-2">
+              <button
+                onClick={() => setGmailModal(null)}
+                className="flex-1 py-2.5 rounded-xl text-sm font-medium"
+                style={{ background: '#061324', border: '1px solid #1a4b8a', color: '#a3b7d7' }}
+              >
+                Cancel
+              </button>
+              <button
+                disabled={!recipientEmail.includes('@')}
+                onClick={() => {
+                  const subject = `Payment Reminder — Invoice ${gmailModal.invoiceNo}`;
+                  const body = `Dear ${gmailModal.client},\n\nThis is a friendly reminder that the following invoice remains outstanding:\n\nInvoice No:   ${gmailModal.invoiceNo}\nTotal Amount: ${gmailModal.amount}\nOutstanding:  ${gmailModal.outstanding}\n\nPlease arrange payment at your earliest convenience.\nIf you have already processed this payment, please disregard this notice.\n\nThank you for your continued business.\n\nBest regards,\nAccounts Receivable Team\n(Sent via PayrollOS)`;
+                  const url = `/api/gmail/auth?to=${encodeURIComponent(recipientEmail)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                  window.open(url, '_blank', 'width=600,height=700');
+                  setGmailModal(null);
+                }}
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{ background: 'linear-gradient(135deg, #1a4b8a, #2563eb)', color: 'white' }}
+              >
+                <Mail className="w-4 h-4" />
+                Send via Gmail
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
