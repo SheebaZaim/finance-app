@@ -30,14 +30,30 @@ function APSavedInvoices() {
   const [loading, setLoading] = useState(true);
   const { format } = useCurrency();
 
+  const [error, setError] = useState(false);
+
   useEffect(() => {
     fetch('/api/work-history')
       .then(r => r.json())
       .then(data => setRecords((data.apInvoices || []).slice(0, 10)))
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading || records.length === 0) return null;
+  if (loading) return (
+    <div className="rounded-xl p-5 mb-2 text-center text-sm" style={{ background: '#1a1000', border: '1px solid #3d2a00', color: '#a37c5a' }}>
+      Loading saved invoices…
+    </div>
+  );
+
+  if (error || records.length === 0) return (
+    <div className="rounded-xl p-4 mb-2 flex items-center gap-3" style={{ background: '#1a1000', border: '1px solid #3d2a00' }}>
+      <Database className="w-4 h-4 flex-shrink-0" style={{ color: '#a37c5a' }} />
+      <p className="text-sm" style={{ color: '#a37c5a' }}>
+        {error ? 'Could not load saved invoices.' : 'No AP invoices saved yet — upload a CSV below to process and save them.'}
+      </p>
+    </div>
+  );
 
   const totalAmt = records.reduce((s, r) => s + Number(r.amount), 0);
   const overdue = records.filter(r => r.status === 'OVERDUE');

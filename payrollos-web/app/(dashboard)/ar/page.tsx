@@ -28,16 +28,31 @@ interface ARRecord {
 function ARSavedInvoices() {
   const [records, setRecords] = useState<ARRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const { format } = useCurrency();
 
   useEffect(() => {
     fetch('/api/work-history')
       .then(r => r.json())
       .then(data => setRecords((data.arInvoices || []).slice(0, 10)))
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading || records.length === 0) return null;
+  if (loading) return (
+    <div className="rounded-xl p-5 mb-2 text-center text-sm" style={{ background: '#0f1a2e', border: '1px solid #1a3060', color: '#7593c3' }}>
+      Loading saved invoices…
+    </div>
+  );
+
+  if (error || records.length === 0) return (
+    <div className="rounded-xl p-4 mb-2 flex items-center gap-3" style={{ background: '#0f1a2e', border: '1px solid #1a3060' }}>
+      <Database className="w-4 h-4 flex-shrink-0" style={{ color: '#7593c3' }} />
+      <p className="text-sm" style={{ color: '#7593c3' }}>
+        {error ? 'Could not load saved invoices.' : 'No AR invoices saved yet — upload a CSV below to process and save them.'}
+      </p>
+    </div>
+  );
 
   const totalAmt = records.reduce((s, r) => s + Number(r.amount), 0);
   const totalReceived = records.reduce((s, r) => s + Number(r.amountReceived), 0);
@@ -102,14 +117,24 @@ function ARLedgerSummary() {
       .then(r => r.json())
       .then(data => {
         const ar = (data || []).filter((e: LedgerEntry) =>
-          e.account?.toLowerCase().includes('receivable') || e.account?.toLowerCase() === 'ar'
+          e.account?.toLowerCase().includes('receivable') ||
+          e.account?.toLowerCase().includes('ar') ||
+          e.account?.toLowerCase() === 'ar'
         );
         setEntries(ar);
       })
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading || entries.length === 0) return null;
+  if (loading) return null;
+  if (entries.length === 0) return (
+    <div className="rounded-xl p-4 mb-2 flex items-center gap-3" style={{ background: '#0f2b4c', border: '1px solid #1a4b8a' }}>
+      <BookOpen className="w-4 h-4 flex-shrink-0" style={{ color: '#476faf' }} />
+      <p className="text-sm" style={{ color: '#7593c3' }}>
+        No Accounts Receivable entries in your ledger yet. Entries with account name containing &ldquo;Receivable&rdquo; will appear here automatically.
+      </p>
+    </div>
+  );
 
   const totalDebit = entries.reduce((s, e) => s + Number(e.debit), 0);
   const totalCredit = entries.reduce((s, e) => s + Number(e.credit), 0);
