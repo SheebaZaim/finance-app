@@ -113,16 +113,9 @@ function ARLedgerSummary() {
   const { format } = useCurrency();
 
   useEffect(() => {
-    fetch('/api/ledger')
+    fetch('/api/ledger?module=ar')
       .then(r => r.json())
-      .then(data => {
-        const ar = (data || []).filter((e: LedgerEntry) =>
-          e.account?.toLowerCase().includes('receivable') ||
-          e.account?.toLowerCase().includes('ar') ||
-          e.account?.toLowerCase() === 'ar'
-        );
-        setEntries(ar);
-      })
+      .then(data => setEntries(Array.isArray(data) ? data : []))
       .finally(() => setLoading(false));
   }, []);
 

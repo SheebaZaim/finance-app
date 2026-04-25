@@ -10,14 +10,35 @@ async function ensureUser(userId: string, email: string) {
   });
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const module = new URL(req.url).searchParams.get('module');
 
   const entries = await prisma.ledgerEntry.findMany({
     where: { userId },
     orderBy: { date: 'desc' },
   });
+
+  if (module === 'ar') {
+    const arTerms = ['receivable', 'a/r', ' ar ', 'ar-', 'ar_', 'arinvoice', 'ar invoice', 'ar batch'];
+    return NextResponse.json(entries.filter(e => {
+      const acc = (e.account || '').toLowerCase();
+      const desc = (e.description || '').toLowerCase();
+      return arTerms.some(t => acc.includes(t) || desc.includes(t)) || acc === 'ar';
+    }));
+  }
+
+  if (module === 'ap') {
+    const apTerms = ['payable', 'a/p', ' ap ', 'ap-', 'ap_', 'apinvoice', 'ap invoice', 'ap batch'];
+    return NextResponse.json(entries.filter(e => {
+      const acc = (e.account || '').toLowerCase();
+      const desc = (e.description || '').toLowerCase();
+      return apTerms.some(t => acc.includes(t) || desc.includes(t)) || acc === 'ap';
+    }));
+  }
+
   return NextResponse.json(entries);
 }
 

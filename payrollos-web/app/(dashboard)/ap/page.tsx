@@ -113,14 +113,9 @@ function APLedgerSummary() {
   const { format } = useCurrency();
 
   useEffect(() => {
-    fetch('/api/ledger')
+    fetch('/api/ledger?module=ap')
       .then(r => r.json())
-      .then(data => {
-        const ap = (data || []).filter((e: LedgerEntry) =>
-          e.account?.toLowerCase().includes('payable') || e.account?.toLowerCase() === 'ap'
-        );
-        setEntries(ap);
-      })
+      .then(data => setEntries(Array.isArray(data) ? data : []))
       .finally(() => setLoading(false));
   }, []);
 
