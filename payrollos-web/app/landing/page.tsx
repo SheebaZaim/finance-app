@@ -159,23 +159,15 @@ export default function LandingPage() {
           Any accountant or business owner can reduce 80% of manual work from day one.
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+        <div className="flex justify-center">
           <Link
             href="/sign-up"
-            className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-bold text-white transition-all hover:shadow-2xl hover:-translate-y-0.5"
+            className="flex items-center justify-center gap-2 px-10 py-4 rounded-xl text-base font-bold text-white transition-all hover:shadow-2xl hover:-translate-y-0.5"
             style={{ background: 'linear-gradient(135deg, #1a4b8a, #476faf)', border: '1px solid #476faf' }}
           >
             <Zap className="w-5 h-5" />
             Start 7-Day Free Trial
           </Link>
-          <a
-            href={`mailto:${SUPPORT_EMAIL}?subject=Payrolls%20Demo%20Request`}
-            className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-medium transition-all hover:-translate-y-0.5"
-            style={{ background: '#0f2b4c', border: '1px solid #476faf', color: '#a3b7d7' }}
-          >
-            <MessageCircle className="w-5 h-5" />
-            Request a Demo
-          </a>
         </div>
 
         {/* Trust badges */}
