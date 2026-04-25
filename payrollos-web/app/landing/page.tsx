@@ -120,7 +120,7 @@ export default function LandingPage() {
           <div className="rounded-lg p-1.5" style={{ background: 'linear-gradient(135deg, #1a4b8a, #476faf)' }}>
             <Bot className="w-5 h-5 text-white" />
           </div>
-          <span className="text-lg font-bold text-white">PayrollOS</span>
+          <span className="text-lg font-bold text-white">Payrolls</span>
         </Link>
         <div className="flex items-center gap-3">
           <Link
@@ -155,7 +155,7 @@ export default function LandingPage() {
         </h1>
 
         <p className="text-lg md:text-xl mb-8 max-w-2xl mx-auto leading-relaxed" style={{ color: '#a3b7d7' }}>
-          PayrollOS automates salary sheets, general ledger, AP/AR management, and bank reconciliation.
+          Payrolls automates salary sheets, general ledger, AP/AR management, and bank reconciliation.
           Any accountant or business owner can reduce 80% of manual work from day one.
         </p>
 
@@ -169,7 +169,7 @@ export default function LandingPage() {
             Start 7-Day Free Trial
           </Link>
           <a
-            href={`mailto:${SUPPORT_EMAIL}?subject=PayrollOS%20Demo%20Request`}
+            href={`mailto:${SUPPORT_EMAIL}?subject=Payrolls%20Demo%20Request`}
             className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-medium transition-all hover:-translate-y-0.5"
             style={{ background: '#0f2b4c', border: '1px solid #476faf', color: '#a3b7d7' }}
           >
@@ -196,14 +196,14 @@ export default function LandingPage() {
 
       {/* Interactive Demo Tour */}
       <section className="px-6 py-12 max-w-5xl mx-auto">
-        <h2 className="text-2xl font-bold text-white text-center mb-2">See PayrollOS in Action</h2>
+        <h2 className="text-2xl font-bold text-white text-center mb-2">See Payrolls in Action</h2>
         <p className="text-center mb-8" style={{ color: '#7593c3' }}>Interactive walkthrough of every module — press Play and watch it demonstrate itself</p>
         <DemoTourPlayer compact />
       </section>
 
       {/* Who it's for */}
       <section className="px-6 py-12 max-w-5xl mx-auto">
-        <h2 className="text-2xl font-bold text-white text-center mb-8">Who Uses PayrollOS?</h2>
+        <h2 className="text-2xl font-bold text-white text-center mb-8">Who Uses Payrolls?</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             { icon: GraduationCap, color: '#3b82f6', title: 'Schools & Academies', desc: 'Staff salaries, teacher allowances, EOBI deposits, monthly salary slips — automated.' },
@@ -249,7 +249,7 @@ export default function LandingPage() {
           <div className="flex-1 text-center md:text-left">
             <h2 className="text-2xl font-bold text-white mb-2">Install on Your PC or Phone</h2>
             <p className="mb-4" style={{ color: '#a3b7d7' }}>
-              PayrollOS is a Progressive Web App (PWA). Click "Install" in your browser to add it to your desktop or home screen —
+              Payrolls is a Progressive Web App (PWA). Click "Install" in your browser to add it to your desktop or home screen —
               works offline, no app store needed, updates automatically.
             </p>
             <div className="flex flex-wrap gap-3 justify-center md:justify-start">
@@ -323,7 +323,7 @@ export default function LandingPage() {
               </ul>
               {plan.href === '' ? (
                 <a
-                  href={`mailto:${SUPPORT_EMAIL}?subject=PayrollOS%20${encodeURIComponent(plan.name)}%20Enquiry`}
+                  href={`mailto:${SUPPORT_EMAIL}?subject=Payrolls%20${encodeURIComponent(plan.name)}%20Enquiry`}
                   className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all hover:shadow-lg w-full"
                   style={plan.highlight
                     ? { background: 'linear-gradient(135deg, #3b82f6, #10b981)', color: '#ffffff' }
@@ -362,7 +362,7 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
-              href={`mailto:${SUPPORT_EMAIL}?subject=PayrollOS%20Enquiry`}
+              href={`mailto:${SUPPORT_EMAIL}?subject=Payrolls%20Enquiry`}
               className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white transition-all hover:shadow-lg"
               style={{ background: 'linear-gradient(135deg, #1a4b8a, #476faf)', border: '1px solid #476faf' }}
             >
@@ -384,7 +384,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="px-6 py-6 text-center" style={{ borderTop: '1px solid #1a4b8a', color: '#7593c3' }}>
         <p className="text-sm">
-          © 2026 PayrollOS — AI-Powered Payroll &amp; Accounting Automation for Accountants &amp; Business Owners
+          © 2026 Payrolls — AI-Powered Payroll &amp; Accounting Automation for Accountants &amp; Business Owners
         </p>
         <p className="text-xs mt-1">
           FBR Tax Compliant · EOBI Ready · PKR &amp; Multi-Currency · PWA — Install on Any Device

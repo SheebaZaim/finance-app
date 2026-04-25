@@ -11,7 +11,7 @@ import {
 const PKR = (n: number) => 'PKR ' + n.toLocaleString('en-PK');
 
 const SCENES = [
-  { id: 'welcome', module: 'PayrollOS', icon: '🚀', color: '#476faf', duration: 5, narrator: 'Welcome to PayrollOS — an all-in-one payroll and accounting suite for Pakistani businesses. Process timesheets, run payroll, manage AP/AR, maintain your ledger, and reconcile your bank — all in one place.' },
+  { id: 'welcome', module: 'Payrolls', icon: '🚀', color: '#476faf', duration: 5, narrator: 'Welcome to Payrolls — an all-in-one payroll and accounting suite for accountants and business owners. Process timesheets, run payroll, manage AP/AR, maintain your ledger, and reconcile your bank — all in one place.' },
   { id: 'timesheets', module: 'Timesheets', icon: '⏱️', color: '#3b82f6', duration: 9, narrator: 'In the Timesheets module, upload your daily or weekly employee attendance CSV. The system auto-calculates regular hours (up to 40/week) and overtime at 1.5× rate. It flags anyone exceeding 20 overtime hours.' },
   { id: 'payroll', module: 'Payroll', icon: '💰', color: '#10b981', duration: 10, narrator: 'The Payroll module downloads a ready-made salary sheet template. Fill it in and upload. FBR income tax is calculated per Pakistani slabs, EOBI at 1%, loan deductions and leave-without-pay applied automatically. One click generates salary slips for all employees.' },
   { id: 'ledger', module: 'General Ledger', icon: '📒', color: '#f59e0b', duration: 7, narrator: 'The General Ledger uses double-entry bookkeeping. Record any transaction with a debit or credit. Accounts named "Payable" auto-appear in AP, and "Receivable" entries auto-appear in AR — fully interconnected.' },
@@ -20,7 +20,7 @@ const SCENES = [
   { id: 'reconciliation', module: 'Reconciliation', icon: '🔗', color: '#14b8a6', duration: 10, narrator: 'The Reconciliation module is fully ledger-aware. Set a date range, upload your bank statement, and the system pulls all General Ledger entries for that period from the database — then matches bank rows against ledger entries by amount and description.' },
   { id: 'reports', module: 'Reports', icon: '📊', color: '#6366f1', duration: 8, narrator: 'The Reports module generates Excel workbooks with live VLOOKUP and SUMIFS formulas, department-wise summaries, and pivot-ready data. The Multi-Sheet Processor lets you upload one Excel workbook and process every sheet for its module in one click.' },
   { id: 'mywork', module: 'My Work', icon: '🗄️', color: '#a3b7d7', duration: 6, narrator: 'My Work shows every record you have ever processed — AP invoices, AR invoices, payroll runs, reconciliations, and audit logs — all retrieved from PostgreSQL. Your data is safe and permanent, never lost.' },
-  { id: 'done', module: 'Complete', icon: '✅', color: '#22c55e', duration: 5, narrator: 'That\'s the full PayrollOS suite. Every module saves to your database. Download reports as PDF, Excel, CSV, or JSON. Use the How to Use page for step-by-step instructions and sample CSV templates for each module.' },
+  { id: 'done', module: 'Complete', icon: '✅', color: '#22c55e', duration: 5, narrator: 'That\'s the full Payrolls suite. Every module saves to your database. Download reports as PDF, Excel, CSV, or JSON. Use the How to Use page for step-by-step instructions and sample CSV templates for each module.' },
 ];
 
 function SceneWelcome({ tick }: { tick: number }) {
@@ -37,7 +37,7 @@ function SceneWelcome({ tick }: { tick: number }) {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-5">
       <div className={`transition-all duration-700 ${tick >= 1 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-        <div className="text-4xl font-black text-white text-center">PayrollOS</div>
+        <div className="text-4xl font-black text-white text-center">Payrolls</div>
         <div className="text-center mt-1" style={{ color: '#a3b7d7' }}>Complete Payroll & Accounting Suite</div>
       </div>
       <div className="grid grid-cols-2 gap-2 w-full max-w-sm">
@@ -449,7 +449,7 @@ function SceneDone({ tick }: { tick: number }) {
     <div className="h-full flex flex-col items-center justify-center gap-4">
       <div className={`text-5xl transition-all duration-700 ${tick >= 1 ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}>✅</div>
       <div className={`text-center transition-all duration-700 ${tick >= 2 ? 'opacity-100' : 'opacity-0'}`}>
-        <p className="text-xl font-black text-white">PayrollOS — Complete</p>
+        <p className="text-xl font-black text-white">Payrolls — Complete</p>
         <p className="text-xs mt-1" style={{ color: '#a3b7d7' }}>All modules integrated · All data in PostgreSQL</p>
       </div>
       <div className="grid grid-cols-2 gap-1.5 w-full max-w-xs">

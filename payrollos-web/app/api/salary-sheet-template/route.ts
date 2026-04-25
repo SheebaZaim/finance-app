@@ -109,7 +109,7 @@ export async function GET() {
 
   // ── Sheet 4: Instructions ─────────────────────────────────────────
   const wsInstr = XLSX.utils.aoa_to_sheet([
-    ['PayrollOS — Salary Sheet Template'],
+    ['Payrolls — Salary Sheet Template'],
     [''],
     ['HOW TO USE THIS TEMPLATE:'],
     ['1. Go to "Salary Input" sheet'],
@@ -133,7 +133,7 @@ export async function GET() {
     ['ml_entitled    → Medical leave entitlement per month'],
     ['annual_entitled→ Annual leave entitlement per month'],
     [''],
-    ['Once filled, upload this file to PayrollOS → Payroll module to process and save to database.'],
+    ['Once filled, upload this file to Payrolls → Payroll module to process and save to database.'],
   ]);
   XLSX.utils.book_append_sheet(wb, wsInstr, 'Instructions');
 
@@ -141,7 +141,7 @@ export async function GET() {
   return new NextResponse(buffer, {
     headers: {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'Content-Disposition': `attachment; filename="PayrollOS_Salary_Sheet_Template_${new Date().toISOString().split('T')[0]}.xlsx"`,
+      'Content-Disposition': `attachment; filename="Payrolls_Salary_Sheet_Template_${new Date().toISOString().split('T')[0]}.xlsx"`,
     },
   });
 }

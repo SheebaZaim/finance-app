@@ -9,15 +9,15 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "PayrollOS — AI-Powered Payroll & Accounting Automation",
+  title: "Payrolls — AI-Powered Payroll & Accounting Automation",
   description: "Process timesheets, run payroll, manage AP/AR, reconcile accounts, and generate financial reports with AI assistance.",
   keywords: ["payroll", "accounting", "automation", "timesheets", "invoicing", "reconciliation", "Pakistan", "FBR", "EOBI"],
-  authors: [{ name: "PayrollOS" }],
+  authors: [{ name: "Payrolls" }],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "PayrollOS",
+    title: "Payrolls",
   },
 };
 

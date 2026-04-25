@@ -22,7 +22,7 @@ const AUDIENCES = [
 
 export default function MarketingPage() {
   const [platform, setPlatform] = useState<'linkedin' | 'facebook'>('linkedin');
-  const [appName, setAppName] = useState('PayrollOS');
+  const [appName, setAppName] = useState('Payrolls');
   const [yourName, setYourName] = useState('');
   const [audience, setAudience] = useState('small businesses');
   const [customAudience, setCustomAudience] = useState('');
@@ -105,7 +105,7 @@ Tag a friend who needs this!`;
           {/* Basic Info */}
           <div style={cardStyle}>
             <label style={labelStyle}>App Name</label>
-            <input style={inputStyle} value={appName} onChange={e => setAppName(e.target.value)} placeholder="PayrollOS" />
+            <input style={inputStyle} value={appName} onChange={e => setAppName(e.target.value)} placeholder="Payrolls" />
 
             <label style={{ ...labelStyle, marginTop: 14 }}>Your Name / Brand (optional)</label>
             <input style={inputStyle} value={yourName} onChange={e => setYourName(e.target.value)} placeholder="e.g. Sheeba Zaim" />

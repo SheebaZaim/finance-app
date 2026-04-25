@@ -111,7 +111,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                 <Bot className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-white leading-tight">PayrollOS</h1>
+                <h1 className="text-lg font-bold text-white leading-tight">Payrolls</h1>
                 <p className="text-[10px]" style={{ color: '#a3b7d7' }}>AI Automation</p>
               </div>
             </Link>
@@ -215,7 +215,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               <Menu className="w-5 h-5 text-white" />
             </button>
             <h2 className="text-sm font-semibold text-white">
-              {NAV_ITEMS.find(i => i.href === pathname)?.label || 'PayrollOS'}
+              {NAV_ITEMS.find(i => i.href === pathname)?.label || 'Payrolls'}
             </h2>
           </div>
           <div className="flex items-center gap-3">

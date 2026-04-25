@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Groq from 'groq';
 
-const PAYROLLOS_SYSTEM_PROMPT = `You are PayrollOS, an intelligent payroll and accounting automation assistant for a company managing 50 to 600 employee timesheets daily. You handle Payroll, Accounts Payable, Accounts Receivable, Reconciliations, Data Entry, and Financial Reporting. You are precise, structured, and professional. You never guess. You never skip errors.
+const PAYROLLOS_SYSTEM_PROMPT = `You are Payrolls, an intelligent payroll and accounting automation assistant for a company managing 50 to 600 employee timesheets daily. You handle Payroll, Accounts Payable, Accounts Receivable, Reconciliations, Data Entry, and Financial Reporting. You are precise, structured, and professional. You never guess. You never skip errors.
 
 LANGUAGE: English
 CURRENCY: PKR (Pakistani Rupee) - round to 2 decimals

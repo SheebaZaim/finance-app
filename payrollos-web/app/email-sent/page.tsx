@@ -41,7 +41,7 @@ function EmailSentContent() {
 
         <div className="flex items-center justify-center gap-2 mb-6">
           <Mail className="w-4 h-4" style={{ color: '#476faf' }} />
-          <span className="text-xs" style={{ color: '#7593c3' }}>Sent via Gmail API — PayrollOS</span>
+          <span className="text-xs" style={{ color: '#7593c3' }}>Sent via Gmail API — Payrolls</span>
         </div>
 
         <button

@@ -47,7 +47,7 @@ export default function Dashboard() {
       {/* Welcome Banner — Deep Ink Blue */}
       <div className="rounded-2xl overflow-hidden shadow-lg" style={{ background: 'linear-gradient(135deg, #0f2b4c, #1a4b8a)' }}>
         <div className="p-6 md:p-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">PayrollOS</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Payrolls</h1>
           <p className="text-lg" style={{ color: '#d1dbeb' }}>
             Upload files, customize columns, process payroll — everything saved to your database.
           </p>

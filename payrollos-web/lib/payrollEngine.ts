@@ -1,5 +1,5 @@
 // ================================================================
-// PayrollOS Engine — Simple, no database dependency
+// Payrolls Engine — Simple, no database dependency
 // Saves results to JSON files in /data directory
 // ================================================================
 

@@ -189,7 +189,7 @@ export default function HowToUsePage() {
           <div className="rounded-xl p-2" style={{ background: '#153d70' }}>
             <Play className="w-6 h-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-white">How to Use PayrollOS</h1>
+          <h1 className="text-2xl font-bold text-white">How to Use Payrolls</h1>
         </div>
         <p style={{ color: '#a3b7d7' }}>
           Complete step-by-step guide for every module — from uploading files to downloading reports.

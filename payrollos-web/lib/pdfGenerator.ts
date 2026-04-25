@@ -12,7 +12,7 @@ export function generatePDF(
 
   doc.setFontSize(20);
   doc.setTextColor(30, 64, 175);
-  doc.text('PayrollOS', pageWidth / 2, 15, { align: 'center' });
+  doc.text('Payrolls', pageWidth / 2, 15, { align: 'center' });
 
   doc.setFontSize(12);
   doc.setTextColor(100, 100, 100);
@@ -60,7 +60,7 @@ export function generatePDF(
     doc.setFontSize(8);
     doc.setTextColor(150, 150, 150);
     doc.text(
-      `PayrollOS Report | Page ${i} of ${pageCount}`,
+      `Payrolls Report | Page ${i} of ${pageCount}`,
       pageWidth / 2,
       doc.internal.pageSize.getHeight() - 10,
       { align: 'center' }

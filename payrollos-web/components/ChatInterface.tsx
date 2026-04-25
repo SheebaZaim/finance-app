@@ -40,7 +40,7 @@ export default function ChatInterface({ messages, isLoading, onSend }: ChatInter
       { label: 'Generated', value: message.timestamp },
     ];
 
-    const doc = generatePDF('PayrollOS Report', headers, rows, summary);
+    const doc = generatePDF('Payrolls Report', headers, rows, summary);
     downloadPDF(doc, 'payroll_report');
   };
 
@@ -56,7 +56,7 @@ export default function ChatInterface({ messages, isLoading, onSend }: ChatInter
       { label: 'Generated', value: message.timestamp },
     ];
 
-    const doc = generatePDF('PayrollOS Report', headers, rows, summary);
+    const doc = generatePDF('Payrolls Report', headers, rows, summary);
     printPDF(doc);
   };
 
@@ -87,7 +87,7 @@ export default function ChatInterface({ messages, isLoading, onSend }: ChatInter
             <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full p-6 mb-4">
               <Bot className="w-12 h-12 text-white" />
             </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Welcome to PayrollOS</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">Welcome to Payrolls</h2>
             <p className="text-gray-600 max-w-md mb-6">
               Upload your Excel/CSV file above and ask me to process timesheets, run payroll,
               manage invoices, or generate reports.
@@ -126,7 +126,7 @@ export default function ChatInterface({ messages, isLoading, onSend }: ChatInter
                     <User className="w-4 h-4 text-blue-200" />
                   )}
                   <span className={`text-xs font-medium ${msg.role === 'user' ? 'text-blue-200' : 'text-gray-500'}`}>
-                    {msg.role === 'assistant' ? 'PayrollOS' : 'You'} • {msg.timestamp}
+                    {msg.role === 'assistant' ? 'Payrolls' : 'You'} • {msg.timestamp}
                   </span>
                 </div>
 

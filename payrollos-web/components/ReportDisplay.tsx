@@ -99,7 +99,7 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
       doc.setFillColor(30, 64, 175);
       doc.rect(0, 0, pw, 28, 'F');
       doc.setFontSize(16); doc.setTextColor(255, 255, 255);
-      doc.text('PayrollOS', pw / 2, 10, { align: 'center' });
+      doc.text('Payrolls', pw / 2, 10, { align: 'center' });
       doc.setFontSize(11);
       doc.text('SALARY SLIP', pw / 2, 18, { align: 'center' });
       doc.setFontSize(8);
@@ -486,7 +486,7 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
             </div>
 
             <p className="text-xs mb-4" style={{ color: '#7593c3' }}>
-              Clicking Send will open a new tab where you authorise PayrollOS to send one email from your Gmail account.
+              Clicking Send will open a new tab where you authorise Payrolls to send one email from your Gmail account.
             </p>
 
             <div className="flex gap-2">
@@ -501,7 +501,7 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
                 disabled={!recipientEmail.includes('@')}
                 onClick={() => {
                   const subject = `Payment Reminder — Invoice ${gmailModal.invoiceNo}`;
-                  const body = `Dear ${gmailModal.client},\n\nThis is a friendly reminder that the following invoice remains outstanding:\n\nInvoice No:   ${gmailModal.invoiceNo}\nTotal Amount: ${gmailModal.amount}\nOutstanding:  ${gmailModal.outstanding}\n\nPlease arrange payment at your earliest convenience.\nIf you have already processed this payment, please disregard this notice.\n\nThank you for your continued business.\n\nBest regards,\nAccounts Receivable Team\n(Sent via PayrollOS)`;
+                  const body = `Dear ${gmailModal.client},\n\nThis is a friendly reminder that the following invoice remains outstanding:\n\nInvoice No:   ${gmailModal.invoiceNo}\nTotal Amount: ${gmailModal.amount}\nOutstanding:  ${gmailModal.outstanding}\n\nPlease arrange payment at your earliest convenience.\nIf you have already processed this payment, please disregard this notice.\n\nThank you for your continued business.\n\nBest regards,\nAccounts Receivable Team\n(Sent via Payrolls)`;
                   const url = `/api/gmail/auth?to=${encodeURIComponent(recipientEmail)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
                   window.open(url, '_blank', 'width=600,height=700');
                   setGmailModal(null);

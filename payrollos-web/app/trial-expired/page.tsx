@@ -21,7 +21,7 @@ export default function TrialExpiredPage() {
         </div>
         <h1 className="text-2xl font-bold text-white mb-2">Your Free Trial Has Ended</h1>
         <p className="mb-6" style={{ color: '#a3b7d7' }}>
-          Your 7-day trial is complete. To keep using PayrollOS — your data, reports, and ledger — upgrade to a paid plan.
+          Your 7-day trial is complete. To keep using Payrolls — your data, reports, and ledger — upgrade to a paid plan.
         </p>
 
         <div className="rounded-xl p-4 mb-6" style={{ background: '#061324', border: '1px solid #1a4b8a' }}>

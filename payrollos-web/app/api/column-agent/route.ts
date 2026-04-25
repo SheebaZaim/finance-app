@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Groq from 'groq';
 
-const COLUMN_AGENT_PROMPT = `You are PayrollOS Column Agent. You analyze uploaded spreadsheet data and intelligently map columns to standard names.
+const COLUMN_AGENT_PROMPT = `You are Payrolls Column Agent. You analyze uploaded spreadsheet data and intelligently map columns to standard names.
 
 STANDARD COLUMN NAMES (use these EXACTLY):
 - emp_id, name, department, designation
