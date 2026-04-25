@@ -11,7 +11,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Payrolls — AI-Powered Payroll & Accounting Automation",
   description: "Process timesheets, run payroll, manage AP/AR, reconcile accounts, and generate financial reports with AI assistance.",
-  keywords: ["payroll", "accounting", "automation", "timesheets", "invoicing", "reconciliation", "Pakistan", "FBR", "EOBI"],
+  keywords: ["payroll", "accounting", "automation", "timesheets", "invoicing", "reconciliation", "small business", "accountants"],
   authors: [{ name: "Payrolls" }],
   manifest: "/manifest.json",
   appleWebApp: {

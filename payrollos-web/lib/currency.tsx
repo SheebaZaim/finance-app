@@ -60,11 +60,12 @@ export function CurrencyDropdown() {
     <div className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm hover:border-blue-400 transition-colors"
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm transition-all"
+        style={{ background: '#153d70', border: '1px solid #1a4b8a', color: '#a3b7d7' }}
       >
-        <span className="font-semibold">{CURRENCIES[currency].symbol}</span>
-        <span className="hidden sm:inline text-xs text-gray-600">{currency}</span>
-        <svg className="w-3 h-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <span className="font-semibold text-white">{CURRENCIES[currency].symbol}</span>
+        <span className="hidden sm:inline text-xs">{currency}</span>
+        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
@@ -72,22 +73,26 @@ export function CurrencyDropdown() {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 mt-1 w-56 bg-white border border-gray-200 rounded-xl shadow-lg z-20 overflow-hidden">
+          <div className="absolute right-0 mt-1 w-52 rounded-xl shadow-2xl z-20 overflow-hidden" style={{ background: '#0f2b4c', border: '1px solid #1a4b8a' }}>
             {Object.entries(CURRENCIES).map(([code, c]) => (
               <button
                 key={code}
                 onClick={() => { setCurrency(code as CurrencyCode); setOpen(false); }}
-                className={`w-full text-left px-4 py-2.5 flex items-center gap-3 hover:bg-blue-50 transition-colors ${
-                  currency === code ? 'bg-blue-50' : ''
-                }`}
+                className="w-full text-left px-3 py-2.5 flex items-center gap-3 transition-colors"
+                style={{
+                  background: currency === code ? '#1a4b8a' : 'transparent',
+                  borderBottom: '1px solid #1a3060',
+                }}
+                onMouseEnter={e => { if (currency !== code) e.currentTarget.style.background = '#153d70'; }}
+                onMouseLeave={e => { if (currency !== code) e.currentTarget.style.background = 'transparent'; }}
               >
-                <span className="w-8 text-center font-bold text-gray-900">{c.symbol}</span>
+                <span className="w-7 text-center font-bold text-white">{c.symbol}</span>
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">{code}</p>
-                  <p className="text-xs text-gray-500">{c.name}</p>
+                  <p className="text-xs font-semibold text-white">{code}</p>
+                  <p className="text-[10px]" style={{ color: '#7593c3' }}>{c.name}</p>
                 </div>
                 {currency === code && (
-                  <svg className="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 )}

@@ -8,12 +8,12 @@ import {
   Database, Download, FileText, Layers
 } from 'lucide-react';
 
-const PKR = (n: number) => 'PKR ' + n.toLocaleString('en-PK');
+const PKR = (n: number) => '$ ' + n.toLocaleString();
 
 const SCENES = [
   { id: 'welcome', module: 'Payrolls', icon: '🚀', color: '#476faf', duration: 5, narrator: 'Welcome to Payrolls — an all-in-one payroll and accounting suite for accountants and business owners. Process timesheets, run payroll, manage AP/AR, maintain your ledger, and reconcile your bank — all in one place.' },
   { id: 'timesheets', module: 'Timesheets', icon: '⏱️', color: '#3b82f6', duration: 9, narrator: 'In the Timesheets module, upload your daily or weekly employee attendance CSV. The system auto-calculates regular hours (up to 40/week) and overtime at 1.5× rate. It flags anyone exceeding 20 overtime hours.' },
-  { id: 'payroll', module: 'Payroll', icon: '💰', color: '#10b981', duration: 10, narrator: 'The Payroll module downloads a ready-made salary sheet template. Fill it in and upload. FBR income tax is calculated per Pakistani slabs, EOBI at 1%, loan deductions and leave-without-pay applied automatically. One click generates salary slips for all employees.' },
+  { id: 'payroll', module: 'Payroll', icon: '💰', color: '#10b981', duration: 10, narrator: 'The Payroll module downloads a ready-made salary sheet template. Fill it in and upload. Income tax, statutory deductions, loan deductions and leave-without-pay are all applied automatically. One click generates salary slips for all employees.' },
   { id: 'ledger', module: 'General Ledger', icon: '📒', color: '#f59e0b', duration: 7, narrator: 'The General Ledger uses double-entry bookkeeping. Record any transaction with a debit or credit. Accounts named "Payable" auto-appear in AP, and "Receivable" entries auto-appear in AR — fully interconnected.' },
   { id: 'ap', module: 'Accounts Payable', icon: '📤', color: '#f97316', duration: 9, narrator: 'Accounts Payable processes vendor invoices. Upload your AP CSV and the system calculates days outstanding, assigns aging buckets (0–30, 31–60, 61–90, 90+ days), flags overdue invoices and high-value entries above PKR 500,000, and detects duplicates.' },
   { id: 'ar', module: 'Accounts Receivable', icon: '📥', color: '#8b5cf6', duration: 9, narrator: 'Accounts Receivable tracks what clients owe you. Upload client invoices and get collection rate, DSO (Days Sales Outstanding), bad debt risk flags, and auto-generated follow-up email templates for overdue accounts.' },

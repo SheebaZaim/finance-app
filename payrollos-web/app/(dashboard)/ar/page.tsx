@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import ModulePage from '@/components/ModulePage';
 import { Shield, BookOpen, Database } from 'lucide-react';
+import { useCurrency } from '@/lib/currency';
 
 interface LedgerEntry {
   id: string;
@@ -23,11 +24,11 @@ interface ARRecord {
   createdAt: string;
 }
 
-const fmt = (n: number) => 'PKR ' + Number(n).toLocaleString('en-PK', { minimumFractionDigits: 2 });
 
 function ARSavedInvoices() {
   const [records, setRecords] = useState<ARRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const { format } = useCurrency();
 
   useEffect(() => {
     fetch('/api/work-history')
@@ -57,7 +58,7 @@ function ARSavedInvoices() {
         ].map(c => (
           <div key={c.label} className="rounded-lg p-3 text-center" style={{ background: '#060d1e', border: '1px solid #1a3060' }}>
             <p className="text-xs mb-1" style={{ color: '#93a8d7' }}>{c.label}</p>
-            <p className="text-sm font-bold" style={{ color: c.color }}>{fmt(c.value)}</p>
+            <p className="text-sm font-bold" style={{ color: c.color }}>{format(c.value)}</p>
           </div>
         ))}
       </div>
@@ -74,8 +75,8 @@ function ARSavedInvoices() {
             <tr key={r.id} style={{ borderBottom: '1px solid #060d1e' }}>
               <td style={{ padding: '6px 8px', color: '#7593c3' }}>{r.invoiceNo}</td>
               <td style={{ padding: '6px 8px', color: 'white' }}>{r.client}</td>
-              <td style={{ padding: '6px 8px', color: '#818cf8' }}>{fmt(r.amount)}</td>
-              <td style={{ padding: '6px 8px', color: '#10b981' }}>{fmt(r.amountReceived)}</td>
+              <td style={{ padding: '6px 8px', color: '#818cf8' }}>{format(r.amount)}</td>
+              <td style={{ padding: '6px 8px', color: '#10b981' }}>{format(r.amountReceived)}</td>
               <td style={{ padding: '6px 8px' }}>
                 <span style={{
                   padding: '2px 6px', borderRadius: 4, fontSize: 10, fontWeight: 600,
@@ -94,6 +95,7 @@ function ARSavedInvoices() {
 function ARLedgerSummary() {
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const { format } = useCurrency();
 
   useEffect(() => {
     fetch('/api/ledger')
@@ -127,7 +129,7 @@ function ARLedgerSummary() {
         ].map(c => (
           <div key={c.label} className="rounded-lg p-3 text-center" style={{ background: '#061324', border: '1px solid #1a4b8a' }}>
             <p className="text-xs mb-1" style={{ color: '#a3b7d7' }}>{c.label}</p>
-            <p className="text-sm font-bold" style={{ color: c.color }}>{fmt(c.value)}</p>
+            <p className="text-sm font-bold" style={{ color: c.color }}>{format(c.value)}</p>
           </div>
         ))}
       </div>
@@ -144,8 +146,8 @@ function ARLedgerSummary() {
             <tr key={e.id} style={{ borderBottom: '1px solid #061324' }}>
               <td style={{ padding: '6px 8px', color: '#7593c3' }}>{e.date?.split('T')[0] || e.date}</td>
               <td style={{ padding: '6px 8px', color: 'white' }}>{e.description}</td>
-              <td style={{ padding: '6px 8px', color: '#3b82f6' }}>{e.debit > 0 ? fmt(e.debit) : '—'}</td>
-              <td style={{ padding: '6px 8px', color: '#f97316' }}>{e.credit > 0 ? fmt(e.credit) : '—'}</td>
+              <td style={{ padding: '6px 8px', color: '#3b82f6' }}>{e.debit > 0 ? format(e.debit) : '—'}</td>
+              <td style={{ padding: '6px 8px', color: '#f97316' }}>{e.credit > 0 ? format(e.credit) : '—'}</td>
             </tr>
           ))}
         </tbody>

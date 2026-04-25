@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import ModulePage from '@/components/ModulePage';
 import { TrendingUp, BookOpen, Database } from 'lucide-react';
+import { useCurrency } from '@/lib/currency';
 
 interface LedgerEntry {
   id: string;
@@ -24,11 +25,10 @@ interface APRecord {
   createdAt: string;
 }
 
-const fmt = (n: number) => 'PKR ' + Number(n).toLocaleString('en-PK', { minimumFractionDigits: 2 });
-
 function APSavedInvoices() {
   const [records, setRecords] = useState<APRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const { format } = useCurrency();
 
   useEffect(() => {
     fetch('/api/work-history')
@@ -57,7 +57,7 @@ function APSavedInvoices() {
         ].map(c => (
           <div key={c.label} className="rounded-lg p-3 text-center" style={{ background: '#0a0800', border: '1px solid #3d2a00' }}>
             <p className="text-xs mb-1" style={{ color: '#a37c5a' }}>{c.label}</p>
-            <p className="text-sm font-bold" style={{ color: c.color }}>{c.isCount ? c.value : fmt(c.value as number)}</p>
+            <p className="text-sm font-bold" style={{ color: c.color }}>{c.isCount ? c.value : format(c.value as number)}</p>
           </div>
         ))}
       </div>
@@ -74,7 +74,7 @@ function APSavedInvoices() {
             <tr key={r.id} style={{ borderBottom: '1px solid #0a0800' }}>
               <td style={{ padding: '6px 8px', color: '#7593c3' }}>{r.invoiceNo}</td>
               <td style={{ padding: '6px 8px', color: 'white' }}>{r.vendor}</td>
-              <td style={{ padding: '6px 8px', color: '#f97316' }}>{fmt(r.amount)}</td>
+              <td style={{ padding: '6px 8px', color: '#f97316' }}>{format(Number(r.amount))}</td>
               <td style={{ padding: '6px 8px', color: '#a37c5a' }}>{r.agingBucket || '—'}</td>
               <td style={{ padding: '6px 8px' }}>
                 <span style={{
@@ -94,6 +94,7 @@ function APSavedInvoices() {
 function APLedgerSummary() {
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const { format } = useCurrency();
 
   useEffect(() => {
     fetch('/api/ledger')
@@ -127,7 +128,7 @@ function APLedgerSummary() {
         ].map(c => (
           <div key={c.label} className="rounded-lg p-3 text-center" style={{ background: '#061324', border: '1px solid #1a4b8a' }}>
             <p className="text-xs mb-1" style={{ color: '#a3b7d7' }}>{c.label}</p>
-            <p className="text-sm font-bold" style={{ color: c.color }}>{fmt(c.value)}</p>
+            <p className="text-sm font-bold" style={{ color: c.color }}>{format(c.value)}</p>
           </div>
         ))}
       </div>
@@ -144,8 +145,8 @@ function APLedgerSummary() {
             <tr key={e.id} style={{ borderBottom: '1px solid #061324' }}>
               <td style={{ padding: '6px 8px', color: '#7593c3' }}>{e.date?.split('T')[0] || e.date}</td>
               <td style={{ padding: '6px 8px', color: 'white' }}>{e.description}</td>
-              <td style={{ padding: '6px 8px', color: '#3b82f6' }}>{e.debit > 0 ? fmt(e.debit) : '—'}</td>
-              <td style={{ padding: '6px 8px', color: '#f97316' }}>{e.credit > 0 ? fmt(e.credit) : '—'}</td>
+              <td style={{ padding: '6px 8px', color: '#3b82f6' }}>{e.debit > 0 ? format(e.debit) : '—'}</td>
+              <td style={{ padding: '6px 8px', color: '#f97316' }}>{e.credit > 0 ? format(e.credit) : '—'}</td>
             </tr>
           ))}
         </tbody>

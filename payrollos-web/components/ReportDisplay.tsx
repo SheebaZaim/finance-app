@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { generatePDF, downloadPDF, printPDF } from '@/lib/pdfGenerator';
 import { exportToCSV, exportToJSON } from '@/lib/exportUtils';
+import { useCurrency } from '@/lib/currency';
 import autoTable from 'jspdf-autotable';
 import jsPDF from 'jspdf';
 
@@ -28,6 +29,7 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
   const [expanded, setExpanded] = useState(false);
   const [gmailModal, setGmailModal] = useState<GmailModal | null>(null);
   const [recipientEmail, setRecipientEmail] = useState('');
+  const { format } = useCurrency();
 
   const statusIcon = (status: string) => {
     if (status === 'SUCCESS') return <CheckCircle className="w-5 h-5 text-green-400" />;
@@ -93,7 +95,7 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
 
     employees.forEach((emp, idx) => {
       if (idx > 0) doc.addPage();
-      const fmt = (n: unknown) => 'PKR ' + Number(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 2 });
+      const fmt = (n: unknown) => format(Number(n || 0));
 
       // Header
       doc.setFillColor(30, 64, 175);
@@ -103,7 +105,7 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
       doc.setFontSize(11);
       doc.text('SALARY SLIP', pw / 2, 18, { align: 'center' });
       doc.setFontSize(8);
-      doc.text(String(result.payPeriod || new Date().toLocaleString('en-PK', { month: 'long', year: 'numeric' })), pw / 2, 24, { align: 'center' });
+      doc.text(String(result.payPeriod || new Date().toLocaleString(undefined, { month: 'long', year: 'numeric' })), pw / 2, 24, { align: 'center' });
 
       // Employee info
       doc.setTextColor(50, 50, 50); doc.setFontSize(9);
@@ -178,7 +180,7 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
       const fy = afterY + 22;
       doc.setTextColor(150, 150, 150); doc.setFontSize(7); doc.setFont('helvetica', 'normal');
       doc.text('This is a computer-generated salary slip and does not require a signature.', pw / 2, fy, { align: 'center' });
-      doc.text(`Generated: ${new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })}`, pw / 2, fy + 5, { align: 'center' });
+      doc.text(`Generated: ${new Date().toLocaleString()}`, pw / 2, fy + 5, { align: 'center' });
     });
 
     doc.save(`Salary_Slips_${result.payPeriod || 'payroll'}_${new Date().toISOString().split('T')[0]}.pdf`);
@@ -199,30 +201,30 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
       { label: 'Employees', value: String(result.totalEmployees) },
       { label: 'Regular Hours', value: String(result.totalRegularHours) },
       { label: 'Overtime Hours', value: String(result.totalOvertimeHours), color: '#f59e0b' },
-      { label: 'Gross Payroll', value: `PKR ${Number(result.estimatedGrossPayroll || 0).toLocaleString()}`, color: '#10b981' },
+      { label: 'Gross Payroll', value: format(Number(result.estimatedGrossPayroll || 0)), color: '#10b981' },
     ];
     else if (type === 'payroll') kpis = [
       { label: 'Employees', value: String(result.totalEmployees) },
-      { label: 'Total Gross', value: `PKR ${Number(result.totalGross || 0).toLocaleString()}`, color: '#3b82f6' },
-      { label: 'Total Deductions', value: `PKR ${Number(result.totalDeductions || 0).toLocaleString()}`, color: '#f97316' },
-      { label: 'Total Net Pay', value: `PKR ${Number(result.totalNet || 0).toLocaleString()}`, color: '#10b981' },
+      { label: 'Total Gross', value: format(Number(result.totalGross || 0)), color: '#3b82f6' },
+      { label: 'Total Deductions', value: format(Number(result.totalDeductions || 0)), color: '#f97316' },
+      { label: 'Total Net Pay', value: format(Number(result.totalNet || 0)), color: '#10b981' },
     ];
     else if (type === 'ap') kpis = [
       { label: 'Invoices', value: String(result.totalInvoices) },
-      { label: 'Outstanding', value: `PKR ${Number(result.totalOutstanding || 0).toLocaleString()}`, color: '#f97316' },
+      { label: 'Outstanding', value: format(Number(result.totalOutstanding || 0)), color: '#f97316' },
       { label: 'Overdue Count', value: String(result.overdueCount), color: '#ef4444' },
-      { label: 'Overdue Amount', value: `PKR ${Number(result.overdueAmount || 0).toLocaleString()}`, color: '#ef4444' },
+      { label: 'Overdue Amount', value: format(Number(result.overdueAmount || 0)), color: '#ef4444' },
     ];
     else if (type === 'ar') kpis = [
       { label: 'Invoices', value: String(result.totalInvoices) },
-      { label: 'Collected', value: `PKR ${Number(result.totalCollected || 0).toLocaleString()}`, color: '#10b981' },
+      { label: 'Collected', value: format(Number(result.totalCollected || 0)), color: '#10b981' },
       { label: 'Collection Rate', value: `${result.collectionRate}%`, color: Number(result.collectionRate) >= 80 ? '#10b981' : '#f97316' },
       { label: 'DSO', value: `${result.dsoDays} days` },
     ];
     else if (type === 'reconciliation') kpis = [
-      { label: 'Bank Balance', value: `PKR ${Number(result.bankBalance || 0).toLocaleString()}`, color: '#3b82f6' },
-      { label: 'Book Balance', value: `PKR ${Number(result.bookBalance || 0).toLocaleString()}`, color: '#8b5cf6' },
-      { label: 'Variance', value: `PKR ${Number(result.variance || 0).toLocaleString()}`, color: Number(result.variance) === 0 ? '#10b981' : '#ef4444' },
+      { label: 'Bank Balance', value: format(Number(result.bankBalance || 0)), color: '#3b82f6' },
+      { label: 'Book Balance', value: format(Number(result.bookBalance || 0)), color: '#8b5cf6' },
+      { label: 'Variance', value: format(Number(result.variance || 0)), color: Number(result.variance) === 0 ? '#10b981' : '#ef4444' },
       { label: 'Status', value: String(result.reconciliationStatus), color: result.reconciliationStatus === 'BALANCED' ? '#10b981' : '#f59e0b' },
     ];
 
@@ -273,21 +275,21 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
       rows = (result.employees as Record<string, unknown>[]).map(e => ({
         'Emp ID': e.empId, 'Name': e.name, 'Department': e.department,
         'Regular Hrs': e.regularHours, 'OT Hrs': e.overtimeHours,
-        'Gross Est.': `PKR ${Number(e.grossEstimate || 0).toLocaleString()}`, 'Status': e.status,
+        'Gross Est.': format(Number(e.grossEstimate || 0)), 'Status': e.status,
       }));
     } else if (type === 'payroll' && Array.isArray(result.employees)) {
       headers = ['Emp ID', 'Name', 'Department', 'Gross', 'Deductions', 'Net Pay', 'Status'];
       rows = (result.employees as Record<string, unknown>[]).map(e => ({
         'Emp ID': e.empId, 'Name': e.name, 'Department': e.department,
-        'Gross': `PKR ${Number(e.grossPay || 0).toLocaleString()}`,
-        'Deductions': `PKR ${Number(e.totalDeductions || 0).toLocaleString()}`,
-        'Net Pay': `PKR ${Number(e.netPay || 0).toLocaleString()}`, 'Status': e.status,
+        'Gross': format(Number(e.grossPay || 0)),
+        'Deductions': format(Number(e.totalDeductions || 0)),
+        'Net Pay': format(Number(e.netPay || 0)), 'Status': e.status,
       }));
     } else if (type === 'ap' && Array.isArray(result.invoices)) {
-      headers = ['Invoice', 'Vendor', 'Amount (PKR)', 'Due Date', 'Days Out', 'Aging', 'Status'];
+      headers = ['Invoice', 'Vendor', 'Amount', 'Due Date', 'Days Out', 'Aging', 'Status'];
       rows = (result.invoices as Record<string, unknown>[]).map(i => ({
         'Invoice': i.invoiceNo, 'Vendor': i.vendor,
-        'Amount (PKR)': Number(i.amount || 0).toLocaleString(),
+        'Amount': format(Number(i.amount || 0)),
         'Due Date': i.dueDate, 'Days Out': i.daysOutstanding,
         'Aging': i.agingBucket, 'Status': i.status,
       }));
@@ -296,9 +298,9 @@ export default function ReportDisplay({ type, result }: ReportDisplayProps) {
       headers = ['Invoice', 'Client', 'Amount', 'Received', 'Outstanding', 'Days Overdue', 'Status', ''];
       rows = arInvoices.map(i => ({
         'Invoice': i.invoiceNo, 'Client': i.client,
-        'Amount': `PKR ${Number(i.amount || 0).toLocaleString()}`,
-        'Received': `PKR ${Number(i.amountReceived || 0).toLocaleString()}`,
-        'Outstanding': `PKR ${Number(i.amountOutstanding || 0).toLocaleString()}`,
+        'Amount': format(Number(i.amount || 0)),
+        'Received': format(Number(i.amountReceived || 0)),
+        'Outstanding': format(Number(i.amountOutstanding || 0)),
         'Days Overdue': i.daysOverdue, 'Status': i.status,
         '__raw': i,
       }));

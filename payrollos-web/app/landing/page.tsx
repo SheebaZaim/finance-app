@@ -16,7 +16,7 @@ const FEATURES = [
   {
     icon: DollarSign, color: '#10b981', bg: '#0d3320',
     title: 'Salary Sheets in Seconds',
-    desc: 'Upload employee data, auto-calculate Basic → Gross → Net. FBR income tax, EOBI, loans, leave deductions — all handled.',
+    desc: 'Upload employee data, auto-calculate Basic → Gross → Net. Income tax, statutory deductions, loans, leave — all handled.',
   },
   {
     icon: BookOpen, color: '#f59e0b', bg: '#3d2700',
@@ -144,7 +144,7 @@ export default function LandingPage() {
       <section className="px-6 py-16 md:py-24 max-w-5xl mx-auto text-center">
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm mb-6" style={{ background: '#0f2b4c', border: '1px solid #1a4b8a', color: '#a3b7d7' }}>
           <Zap className="w-4 h-4 text-yellow-400" />
-          Built for All Accountants &amp; Business Owners — FBR &amp; EOBI Ready
+          Built for All Accountants &amp; Business Owners — Tax &amp; Compliance Ready
         </div>
 
         <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
@@ -206,7 +206,7 @@ export default function LandingPage() {
         <h2 className="text-2xl font-bold text-white text-center mb-8">Who Uses Payrolls?</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { icon: GraduationCap, color: '#3b82f6', title: 'Schools & Academies', desc: 'Staff salaries, teacher allowances, EOBI deposits, monthly salary slips — automated.' },
+            { icon: GraduationCap, color: '#3b82f6', title: 'Schools & Academies', desc: 'Staff salaries, teacher allowances, statutory deposits, monthly salary slips — automated.' },
             { icon: Building2, color: '#10b981', title: 'Offices & Companies', desc: 'Full payroll register, department-wise reports, vendor invoices, bank reconciliation.' },
             { icon: Users, color: '#8b5cf6', title: 'Accountants & Bookkeepers', desc: 'Handle multiple clients. Replace Excel chaos with a real double-entry ledger system.' },
           ].map(item => (
@@ -387,7 +387,7 @@ export default function LandingPage() {
           © 2026 Payrolls — AI-Powered Payroll &amp; Accounting Automation for Accountants &amp; Business Owners
         </p>
         <p className="text-xs mt-1">
-          FBR Tax Compliant · EOBI Ready · PKR &amp; Multi-Currency · PWA — Install on Any Device
+          Tax Ready · Multi-Currency · PWA — Install on Any Device
         </p>
       </footer>
     </div>
