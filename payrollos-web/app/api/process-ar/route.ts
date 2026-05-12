@@ -19,6 +19,7 @@ async function ensureUser(userId: string) {
 export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const { data } = await req.json();
     if (!data || !Array.isArray(data) || data.length === 0)
       return NextResponse.json({ error: 'No data provided' }, { status: 400 });
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
         try {
           const issueDate = parseDate(String(inv.issueDate || ''));
           const dueDate = parseDate(String(inv.dueDate || ''));
-          const outstanding = Number(inv.amount) - Number(inv.amountReceived);
+          const outstanding = Math.max(0, Number(inv.amount) - Number(inv.amountReceived));
           await prisma.aRInvoice.upsert({
             where: { userId_invoiceNo: { userId, invoiceNo: String(inv.invoiceNo) } },
             update: {
@@ -52,19 +53,35 @@ export async function POST(req: NextRequest) {
         } catch { /* skip individual row failures */ }
       }
 
-      // Create ledger entry for total AR
+      // Create ledger entry for total AR outstanding (debit Accounts Receivable)
       try {
-        await prisma.ledgerEntry.create({
-          data: {
-            userId,
-            date: new Date(),
-            description: `AR Batch — ${result.totalInvoices} invoices processed`,
-            account: 'Accounts Receivable',
-            debit: Number(result.totalOutstanding),
-            credit: Number(result.totalCollected),
-            reference: `AR-BATCH-${Date.now()}`,
-          },
-        });
+        if (Number(result.totalOutstanding) > 0) {
+          await prisma.ledgerEntry.create({
+            data: {
+              userId,
+              date: new Date(),
+              description: `AR Batch — ${result.totalInvoices} invoices processed (outstanding)`,
+              account: 'Accounts Receivable',
+              debit: Number(result.totalOutstanding),
+              credit: 0,
+              reference: `AR-BATCH-${Date.now()}`,
+            },
+          });
+        }
+        // Credit entry for collected amounts
+        if (Number(result.totalCollected) > 0) {
+          await prisma.ledgerEntry.create({
+            data: {
+              userId,
+              date: new Date(),
+              description: `AR Batch — ${result.totalInvoices} invoices processed (collected)`,
+              account: 'Accounts Receivable',
+              debit: 0,
+              credit: Number(result.totalCollected),
+              reference: `AR-BATCH-COL-${Date.now()}`,
+            },
+          });
+        }
       } catch { /* ledger entry optional */ }
 
       await prisma.auditLog.create({

@@ -19,6 +19,7 @@ async function ensureUser(userId: string) {
 export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const { data } = await req.json();
     if (!data || !Array.isArray(data) || data.length === 0)
       return NextResponse.json({ error: 'No data' }, { status: 400 });

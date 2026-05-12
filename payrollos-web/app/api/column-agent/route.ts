@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
 import Groq from 'groq';
 
 const COLUMN_AGENT_PROMPT = `You are Payrolls Column Agent. You analyze uploaded spreadsheet data and intelligently map columns to standard names.
@@ -40,6 +41,8 @@ Analyze this data:`;
 
 export async function POST(req: NextRequest) {
   try {
+    const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const { headers, sampleData } = await req.json();
 
     if (!headers || !sampleData) {

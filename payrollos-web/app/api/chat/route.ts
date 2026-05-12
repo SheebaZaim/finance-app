@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
 import Groq from 'groq';
 
 const PAYROLLOS_SYSTEM_PROMPT = `You are Payrolls, an intelligent payroll and accounting automation assistant for a company managing 50 to 600 employee timesheets daily. You handle Payroll, Accounts Payable, Accounts Receivable, Reconciliations, Data Entry, and Financial Reporting. You are precise, structured, and professional. You never guess. You never skip errors.
@@ -57,6 +58,8 @@ If a JSON data block is provided in the input, parse it and present the results 
 
 export async function POST(req: NextRequest) {
   try {
+    const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const { messages, fileData } = await req.json();
 
     if (!process.env.GROQ_API_KEY) {

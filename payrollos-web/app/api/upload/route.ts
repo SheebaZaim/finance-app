@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
 import * as XLSX from 'xlsx';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -56,6 +57,9 @@ function autoMatchColumns(headers: string[]): Record<string, string> {
 
 export async function POST(req: NextRequest) {
   try {
+    const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
     const formData = await req.formData();
     const file = formData.get('file') as File;
 

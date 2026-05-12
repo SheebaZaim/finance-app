@@ -125,20 +125,23 @@ export async function processPayroll(data: Record<string, unknown>[], payPeriod:
     const unpaidDays = clUnpaid + mlUnpaid + matlUnpaid + annUnpaid;
     const lwp = round2((basic / 30) * unpaidDays);
 
-    const eobi = calcEOBI(gross);
-    const tax = round2(calcTax(gross * 12) / 12);
+    // grossPay = all earnings minus leave-without-pay (per payroll spec)
+    const grossPay = round2(gross - lwp);
+
+    const eobi = calcEOBI(grossPay);
+    const tax = round2(calcTax(grossPay * 12) / 12);
     const loan = Number(row['loan_deduction'] || row['Loan'] || 0);
     const otherDed = Number(row['other_deduction'] || row['Other Deduction'] || 0);
-    const totalDeductions = round2(eobi + tax + loan + lwp + otherDed);
-    const netPay = round2(gross - totalDeductions);
-    const eobiEmployer = round2(gross * 0.05);
+    const totalDeductions = round2(eobi + tax + loan + otherDed);
+    const netPay = round2(grossPay - totalDeductions);
+    const eobiEmployer = round2(grossPay * 0.05);
 
-    totalGross += gross; totalDed += totalDeductions; totalNet += netPay; totalEOBI += eobiEmployer;
+    totalGross += grossPay; totalDed += totalDeductions; totalNet += netPay; totalEOBI += eobiEmployer;
     if (netPay < 0) exceptions.push({ type: 'NEGATIVE_NET', message: `${name}: Negative net`, severity: 'error' });
 
     employees.push({
       empId, name, department: dept, payPeriod: period,
-      basicSalary: basic, houseRent: hra, medicalAllow: med, conveyance: conv, otherAllowance: otherAll, overtimePay: otPay, grossPay: gross,
+      basicSalary: basic, houseRent: hra, medicalAllow: med, conveyance: conv, otherAllowance: otherAll, overtimePay: otPay, grossPay,
       clEntitled: clEnt, clTaken: clTk, clUnpaid, mlEntitled: mlEnt, mlTaken: mlTk, mlUnpaid,
       matlEntitled: matlEnt, matlTaken: matlTk, matlUnpaid, annualEntitled: annEnt, annualTaken: annTk, annualUnpaid: annUnpaid,
       totalLeaves: clTk + mlTk + matlTk + annTk, leaveWithoutPay: lwp,
@@ -283,7 +286,7 @@ export async function processReconciliation(data: Record<string, unknown>[]) {
   }
 
   const variance = round2(bankBal - bookBal);
-  const reconStatus = variance === 0 && unmatchedBank.length === 0 && unmatchedLedger.length === 0 ? 'BALANCED' : 'PENDING_ITEMS';
+  const reconStatus = variance === 0 && unmatchedBank.length === 0 && unmatchedLedger.length === 0 ? 'MATCHED' : 'UNMATCHED';
 
   appendJSON('reconciliation', { bankBalance: bankBal, bookBalance: bookBal, variance, status: reconStatus, timestamp: getPKTDate() });
   appendJSON('audit', { module: 'RECONCILIATION', action: 'PROCESS', variance, status: reconStatus, timestamp: getPKTDate() });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
 
 const MODULE_PROMPTS: Record<string, string> = {
   payroll: `Extract employee payroll/salary data from this document text. Return a JSON object:
@@ -28,6 +29,8 @@ Only return valid JSON, no explanation.`,
 
 export async function POST(req: NextRequest) {
   try {
+    const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const body = await req.json();
     const text: string = body?.text ?? '';
     const moduleType: string = body?.moduleType ?? 'payroll';
